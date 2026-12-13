@@ -1,6 +1,6 @@
 {
-  "name": "mp-marketplace",
-  "description": "marketplace of Claude Code plugins by Mattia Pispisa.",
+  "name": "mattiapispisa",
+  "description": "Agent plugins by Mattia Pispisa.",
   "owner": {
     "name": "Mattia Pispisa"
   },
@@ -8,7 +8,7 @@
     {
       "name": "agentic-workflow",
       "source": "./plugins/agentic-workflow",
-      "description": "EXPERIMENTAL: plan → execute → verify. /agentic-workflow:blueprint writes the plan, /agentic-workflow:execute-plan runs it via subagents, /agentic-workflow:orchestrate drives the explorer/worker/researcher agent tree (latest Opus)."
+      "description": "Plan → execute → verify. /agentic-workflow:blueprint writes an agreed plan file, /agentic-workflow:execute-plan optionally runs it step by step through subagents, /agentic-workflow:orchestrate runs a task through the explorer/worker/researcher agent tree."
     }
   ]
 }

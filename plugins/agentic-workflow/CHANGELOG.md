@@ -4,6 +4,14 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-13
+
+### Changed
+
+- First stable release: no longer experimental.
+- The marketplace was renamed from `mp-marketplace` to `mattiapispisa` (repository `MattiaPispisa/agent-plugins`): remove the old marketplace and reinstall the plugin.
+- The README now explains how to work with the plugin: plan with `/agentic-workflow:blueprint`, optionally run the plan with `/agentic-workflow:execute-plan`, and use `/agentic-workflow:orchestrate` for complex tasks.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

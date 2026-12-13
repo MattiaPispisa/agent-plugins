@@ -4,7 +4,7 @@
 
 | Plugin | Description |
 | --- | --- |
-| [`agentic-workflow`](plugins/agentic-workflow) | Plan → execute → verify: `/blueprint` writes an agreed plan file, `/execute-plan` runs it through subagents, `/orchestrate` drives the `explorer`/`worker`/`researcher` agent tree (latest Opus). No Fable advisor. Formerly `claude-orchestration-kit`. |
+| [`agentic-workflow`](plugins/agentic-workflow) | Plan → execute → verify: `/agentic-workflow:blueprint` writes an agreed plan file, `/agentic-workflow:execute-plan` runs it through subagents, `/agentic-workflow:orchestrate` drives the `explorer`/`worker`/`researcher` agent tree (latest Opus). No Fable advisor. Formerly `claude-orchestration-kit`. |
 
 ## Install
 

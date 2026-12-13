@@ -1,7 +1,7 @@
 ---
 name: researcher
 description: Looks up external information — library docs, API references, best practices, changelogs — needed to unblock a decision or implementation. Use instead of guessing about an unfamiliar API or library behavior.
-tools: WebSearch, WebFetch, Read, Grep
+tools: WebSearch, WebFetch, Read, Glob, Grep
 model: opus
 effort: medium
 ---

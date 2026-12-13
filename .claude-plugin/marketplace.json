@@ -8,7 +8,7 @@
     {
       "name": "agentic-workflow",
       "source": "./plugins/agentic-workflow",
-      "description": "EXPERIMENTAL: plan → execute → verify. /blueprint writes the plan, /execute-plan runs it via subagents, /orchestrate drives the explorer/worker/researcher agent tree (Opus 5.5)."
+      "description": "EXPERIMENTAL: plan → execute → verify. /agentic-workflow:blueprint writes the plan, /agentic-workflow:execute-plan runs it via subagents, /agentic-workflow:orchestrate drives the explorer/worker/researcher agent tree (latest Opus)."
     }
   ]
 }

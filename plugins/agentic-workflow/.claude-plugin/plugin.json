@@ -1,7 +1,7 @@
 {
   "name": "agentic-workflow",
   "version": "0.3.0",
-  "description": "EXPERIMENTAL, personal use: plan → execute → verify workflow for Claude Code — /blueprint writes an agreed, executable plan file, /execute-plan runs it step by step through subagents, /orchestrate handles complex steps with the explorer/worker/researcher agent tree.",
+  "description": "EXPERIMENTAL, personal use: plan → execute → verify workflow for Claude Code — /agentic-workflow:blueprint writes an agreed, executable plan file, /agentic-workflow:execute-plan runs it step by step through subagents, /agentic-workflow:orchestrate handles complex steps with the explorer/worker/researcher agent tree.",
   "author": {
     "name": "Mattia Pispisa"
   }

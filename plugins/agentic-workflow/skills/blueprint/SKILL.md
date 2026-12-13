@@ -1,7 +1,12 @@
 ---
 name: blueprint
-description: Turn a context and a goal into an agreed, executable plan written to a Markdown file. It checks that every piece of provided context is actually readable, resolves every doubt with the user one question at a time, agrees how the work will be executed (subagents, validation, what "next step" means, final validation), writes the plan with a progress log, then re-reads and refines it until it is coherent and doubt-free. Use whenever the user asks to plan, design a plan, "pianificare", write a plan/blueprint/spec before doing the work, or break a sizeable job into steps for agents to execute later. It only plans: execution is the job of the execute-plan skill.
-argument-hint: <context + goal>
+description: >-
+  Turn context and a goal into an agreed, executable Markdown plan under
+  .claude/plans/. Verifies all referenced context is readable, resolves
+  doubts one question at a time, agrees execution rules, and refines the
+  plan before hand-off. Plans only; execution is handled by
+  /agentic-workflow:execute-plan.
+argument-hint: "<context + goal>"
 disable-model-invocation: true
 ---
 
@@ -27,16 +32,18 @@ doubts remain.
 
 ## Phase 0 — Gate: context and goal
 
-The request must contain at least:
+Gather the request from `$ARGUMENTS` and, when `$ARGUMENTS` is empty or
+refers back to the chat, the conversation so far. It must contain at least:
 - a **goal**: what should be true when the work is done;
 - a **context**: what the work is about — text, files, folders, images, links,
   issues, docs, or an explicit pointer such as "the current repo, module X".
 
-No fixed labels are required; recognise them by meaning. If either one is
-missing or too vague to plan from (e.g. "improve the app"), **stop
-immediately**: say which part is missing, give one short example of a request
-that would work, and wait. Don't explore the repo to guess a goal the user
-didn't state.
+No fixed labels are required; recognise them by meaning. Everything relevant
+from the chat must still be captured in the plan file, because later sessions
+start cold. If either part is missing or too vague to plan from (e.g.
+"improve the app"), **stop immediately**: say which part is missing, give one
+short example of a request that would work, and wait. Don't explore the repo
+to guess a goal the user didn't state.
 
 ## Phase 1 — Gate: every piece of context is reachable
 
@@ -63,9 +70,9 @@ anything:
 - Read `CLAUDE.md` and `CONTEXT.md` (glossary) at the repo root if present,
   and reuse their terms.
 - Explore the relevant code grep-first (narrow with Grep/Glob, read only what
-  matters). For a large or unfamiliar area, delegate read-only exploration to
-  the `explorer` subagent; for external docs, to `researcher`. Give them
-  self-contained briefs.
+  matters). For a large or unfamiliar area, delegate exploration to
+  the `agentic-workflow:explorer` subagent; for external docs, to
+  `agentic-workflow:researcher`. Give them self-contained briefs.
 - Work out what "done" means, what is in and out of scope, the constraints,
   and the risks.
 
@@ -84,9 +91,10 @@ first, details last). Then ask them **one at a time**:
   doubt in chat, labelled in the user's language (e.g. "Let's discuss"). It
   needs no trade-off: the recommended option stays first. In a plain message,
   end the question with a line saying the user can also answer freely to
-  discuss it. Multi-select questions are exempt: no "discuss" option and no
-  3-option limit, since it would mix with the choices and cut the list; for
-  them, only the "Other" trigger below applies.
+  discuss it. Multi-select questions are exempt from the "discuss" option and
+  the 3-option cap, since it would mix with the choices and cut the list — up
+  to 4 options in `AskUserQuestion` (use a plain message if more than 4
+  apply); for them, only the "Other" trigger below applies.
 - After every answer, re-evaluate the list: answers often close other doubts
   or open new ones. If the answer contains a question or a simple request for
   clarification, answer that first and re-ask if needed. If the answer puts
@@ -127,7 +135,7 @@ Once the work is well defined, agree the execution rules — again one question
 at a time, each with a recommended default derived from the context. The
 "discuss" option and the rules of Phase 3 apply here too, including *When a
 doubt needs a conversation*. Read
-[references/execution-rules.md](references/execution-rules.md) now: it lists
+`${CLAUDE_SKILL_DIR}/references/execution-rules.md` now: it lists
 the rules to settle, the defaults, and where to look in the project for better
 defaults. In short:
 
@@ -137,7 +145,8 @@ defaults. In short:
 3. **Next step** — default: a commit.
 4. **Final validation** — default: same as step validation, on the whole result.
 5. **Plan file in git** — versioned with the work or kept local.
-6. **Complex or delicate steps** — propose running them via `/orchestrate`.
+6. **Complex or delicate steps** — propose running them via
+   `/agentic-workflow:orchestrate`.
 
 If the user's request already states a rule, record it and don't ask again.
 
@@ -146,7 +155,7 @@ If the user's request already states a rule, record it and don't ask again.
 - **Path**: the one the user gave; otherwise `.claude/plans/<slug>.md` in the
   project root (`<slug>` = short kebab-case of the goal). If the file exists,
   don't overwrite it: ask, or add a numeric suffix.
-- **Structure**: copy [templates/plan-template.md](templates/plan-template.md)
+- **Structure**: copy `${CLAUDE_SKILL_DIR}/templates/plan-template.md`
   and fill every section. Delete the template's guidance comments.
 - Each step's **Instructions** must be a self-contained brief for an agent with
   no context: exact paths, decisions that apply, what to hand back.
@@ -162,11 +171,10 @@ If the user's request already states a rule, record it and don't ask again.
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation;
    - doubts: nothing still decided "by assumption" that the user should own.
-2. **Fresh review.** Spawn one read-only subagent (`explorer` if available)
-   that has only the plan path. Brief it to act as the future executor, read
-   the plan (and the files it cites), and report — without editing —
-   ambiguities, missing information, contradictions, and steps it couldn't
-   execute as written. Treat its report as input, not
+2. **Fresh review.** Spawn `agentic-workflow:explorer` with only the plan
+   path. Brief it to act as the future executor, read the plan (and the files
+   it cites), and report ambiguities, missing information, contradictions,
+   and steps it couldn't execute as written. Treat its report as input, not
    verdict.
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,
@@ -179,10 +187,11 @@ so — the goal itself may need splitting.
 ## Phase 7 — Hand off
 
 Report briefly: the plan path, the steps in one line each (marking those that
-run via `/orchestrate`), the execution rules agreed, and how to start:
+run via `/agentic-workflow:orchestrate`), the execution rules agreed, and how
+to start:
 
 ```
-/execute-plan <plan path>
+/agentic-workflow:execute-plan <plan path>
 ```
 
 Don't start executing.

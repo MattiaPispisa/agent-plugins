@@ -1,7 +1,7 @@
 ---
 name: orchestrate
-description: Run a task through the full agent tree — plan (high), delegate to explorer/worker/researcher (medium), review and verify (high). Use when the user runs /orchestrate, or when executing a step of a plan file that is marked to run via orchestrate (complex or delicate steps). Do not pick it on your own for ordinary tasks.
-argument-hint: <task> | <plan-file> step <n>
+description: Run a task through the full agent tree — plan (high), delegate to explorer/worker/researcher (medium), review and verify (high). Use when the user runs /agentic-workflow:orchestrate, or when executing a step of a plan file that is marked to run via orchestrate (complex or delicate steps). Do not pick it on your own for ordinary tasks.
+argument-hint: "<task> | <plan-file> step <n>"
 model: opus
 effort: high
 ---
@@ -34,12 +34,13 @@ stop to create it mid-task unless asked.
 
 ## 1. Plan (this session, high reasoning)
 Decompose the task into subtasks and classify each one:
-- read-only exploration across >3 files or an unfamiliar part of the repo → `explorer`
-- a concrete edit + verification loop (implement + test) → `worker`
-- an external lookup (docs, API reference, web) → `researcher`
+- read-only exploration across >3 files or an unfamiliar part of the repo → `agentic-workflow:explorer`
+- a concrete edit + verification loop (implement + test) → `agentic-workflow:worker`
+- an external lookup (docs, API reference, web) → `agentic-workflow:researcher`
 - a single, local, well-understood edit → do it yourself (delegating it just
   burns a round trip) — unless the plan's execution rules say the main
-  session must not edit, in which case delegate it to `worker` too
+  session must not edit, in which case delegate it to
+  `agentic-workflow:worker` too
 
 If there is more than one reasonable overall approach, commit to one: say
 which you pick, why, and the concrete failure mode of the one(s) you didn't

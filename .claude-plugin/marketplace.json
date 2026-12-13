@@ -8,7 +8,7 @@
     {
       "name": "agentic-workflow",
       "source": "./plugins/agentic-workflow",
-      "description": "Plan → execute → verify. /blueprint writes an agreed plan file, /execute-plan optionally runs it step by step through subagents, /orchestrate runs a task through the explorer/worker/researcher agent tree."
+      "description": "Plan → execute → verify. /agentic-workflow:blueprint writes an agreed plan file, /agentic-workflow:execute-plan optionally runs it step by step through subagents, /agentic-workflow:orchestrate runs a task through the explorer/worker/researcher agent tree."
     }
   ]
 }

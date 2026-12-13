@@ -5,7 +5,7 @@
 - **Status:** draft <!-- draft | ready | in progress | blocked | done -->
 - **Created:** <YYYY-MM-DD>
 - **Plan file:** `<path of this file>`
-- **Execute with:** `/execute-plan <path of this file>`
+- **Execute with:** `/agentic-workflow:execute-plan <path of this file>`
 
 ## 1. Goal
 
@@ -54,7 +54,7 @@
 ### Step 1 — <title>
 
 - **Goal:**
-- **Mode:** subagent (`worker`) <!-- or: `/orchestrate` — why it is complex/delicate -->
+- **Mode:** subagent (`agentic-workflow:worker`) <!-- or: `/agentic-workflow:orchestrate` — why it is complex/delicate -->
 - **Depends on:** — <!-- step numbers -->
 - **Files / areas:**
 - **Instructions:** <!-- self-contained brief for an agent with no context -->

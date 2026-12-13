@@ -14,7 +14,7 @@ and follows *When a doubt needs a conversation* in Phase 3 of `SKILL.md`.
 4. Rule 3 — Moving to the next step
 5. Rule 4 — Final validation
 6. Rule 5 — Plan file in git
-7. Rule 6 — Complex or delicate steps → `/orchestrate`
+7. Rule 6 — Complex or delicate steps → `/agentic-workflow:orchestrate`
 8. Fixed rule — Failure handling
 
 ## 1. Where to look for project-specific defaults
@@ -28,16 +28,16 @@ them):
 | `CLAUDE.md`, `CONTRIBUTING.md`, `README.md` | house rules: test/lint commands, commit conventions, branch/PR policy |
 | `package.json` scripts, `Makefile`, `justfile`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, `go.mod`… | the real test, lint, format, type-check, build commands |
 | `.github/workflows/`, other CI config | what CI runs — the best proxy for "validated" |
-| available subagents (e.g. `explorer`, `worker`, `researcher` from this plugin) | who can do the work |
+| available subagents (e.g. `agentic-workflow:explorer`, `agentic-workflow:worker`, `agentic-workflow:researcher` from this plugin) | who can do the work |
 | available skills and MCP servers (e.g. a browser MCP, `/code-review`) | extra validation tools worth proposing |
 | git state (branch, remote, protected branches) | whether commit / push / PR is possible |
 
 ## 2. Rule 1 — Agent management
 
 **Default:** the main session does no work itself. For each step it spawns a
-subagent (`worker` if available, otherwise a general-purpose agent) with the
-step's brief; when the subagent finishes, the main session validates the work
-(Rule 2) and moves to the next step (Rule 3).
+subagent (`agentic-workflow:worker` if available, otherwise a general-purpose
+agent) with the step's brief; when the subagent finishes, the main session
+validates the work (Rule 2) and moves to the next step (Rule 3).
 
 Why: the main session's context stays small and focused on review over many
 steps, and every step gets an independent check instead of a self-report.
@@ -84,12 +84,12 @@ or the user keeps plans private.
 - **Local:** the plan stays out of commits; suggest adding `.claude/plans/`
   to `.gitignore`.
 
-## 7. Rule 6 — Complex or delicate steps → `/orchestrate`
+## 7. Rule 6 — Complex or delicate steps → `/agentic-workflow:orchestrate`
 
 A subagent cannot spawn other subagents, so a step that needs several
 agents (explore, then implement, then research a doc, with review between
 them) can't be handed to a single subagent. For such steps the main session
-runs the `orchestrate` skill on that step instead.
+runs the `agentic-workflow:orchestrate` skill on that step instead.
 
 Mark a step as a candidate when it is:
 - **complex**: spans several modules or layers, needs exploration before the

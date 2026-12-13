@@ -1,7 +1,7 @@
 ---
 name: execute-plan
 description: Execute a plan file written by the blueprint skill (default location .claude/plans/), step by step, following the execution rules recorded in the plan itself — subagents per step, validation, what "next step" means, final validation — and keeping the plan's progress log up to date so work can resume at any time. Use when the user asks to execute, run, continue or resume a plan / "esegui il piano" / "riprendi il piano", or names a plan file to carry out.
-argument-hint: [plan-file]
+argument-hint: "[plan-file]"
 ---
 
 # Execute plan
@@ -24,46 +24,59 @@ user — knows exactly which step is done and which comes next.
 
 1. Read the whole plan.
 2. If the status is `draft`, or the plan still has unresolved placeholders,
-   stop: it isn't ready — suggest finishing it with the `blueprint` skill.
+   stop: it isn't ready — suggest finishing it with
+   `/agentic-workflow:blueprint`.
 3. From the **Progress log**, find the next step (first one not `done` or
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on.
-4. Check that the repository agrees with the log: the commits it records
-   exist (`git log`), the working tree has no unexpected changes (the plan
-   file itself being new or modified is expected). If they
-   disagree, stop and ask the user — don't guess which one is right.
+4. Check that the repository agrees with the log: the commits or commit
+   subjects it records exist (`git log`), and the working tree has no
+   unexpected changes (the plan file itself being new or modified is
+   expected). If they disagree, stop and ask the user — don't guess which one
+   is right.
 5. Set the status to `in progress` if it isn't already.
 
 ## 3. Run each step
 
 For each step, from the next one onwards:
 
-1. **Delegate as the rules say** (execution rule 1). By default the main
-   session does no work itself:
-   - Mode `subagent`: spawn the named agent (`worker` if available, else a
-     general-purpose one) with a self-contained brief built from the step:
-     goal, files, instructions, done-when, validation, the decisions that
-     apply, and the path of the plan file for reference. Ask for a short
-     report back: what changed, what was run, open issues.
-   - Mode `/orchestrate`: invoke the `orchestrate` skill with the plan path
-     and the step number (e.g. `.claude/plans/x.md step 3`). Subagents can't
-     spawn subagents, so this runs in the main session.
+1. **Delegate as the rules say** (execution rule 1). If the step has a
+   `before` **human checkpoint**, stop and wait for the user's go-ahead before
+   starting. Mark the step `in progress` in the progress log before
+   delegating. By default the main session does no work itself:
+   - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
+     available, else a general-purpose one) with a self-contained brief built
+     from the step: goal, files, instructions, done-when, validation, the
+     decisions that apply, and the path of the plan file for reference. Ask
+     for a short report back: what changed, what was run, open issues.
+   - Mode `/agentic-workflow:orchestrate`: invoke the
+     `agentic-workflow:orchestrate` skill with the plan path and the step
+     number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn
+     subagents, so this runs in the main session.
    - Independent steps may run in parallel only if the rules allow it.
-   - A **human checkpoint** in the step means: stop there and wait for the
-     user's go-ahead.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's
-   "all tests pass" is a claim to verify, not evidence.
+   "all tests pass" is a claim to verify, not evidence. If the step ran via
+   `/agentic-workflow:orchestrate` in this session, its verification already
+   covers what it ran — only run remaining rule 2 checks it did not cover. If
+   the step has an `after` **human checkpoint**, stop after validation and
+   wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to
-   fix. If the same failure happens twice, follow rule 6 failure handling: stop,
-   mark the step `blocked` in the progress log with what was tried, and
-   report to the user.
-4. **Update the progress log**: the step's status, commit/ref, notes worth
-   keeping (decisions made inside the reversible margin, caveats), the
-   **Next step** line, and a dated line in the Log.
-5. **Move on as the rules say** (rule 3): e.g. commit (with the progress-log
-   update included if rule 5 says the plan is versioned), commit + push, or stop
-   for review. Don't push, open PRs or touch shared state unless rule 3 says so.
+   fix. If the same failure happens twice — including when `worker` already
+   stopped after hitting the same error twice internally — follow rule 6
+   failure handling: stop, mark the step `blocked` in the progress log with
+   what was tried, and report to the user.
+4. **Update the progress log and move on** (rules 3 and 5): record the step's
+   status, `Commit / ref`, notes worth keeping (decisions made inside the
+   reversible margin, caveats), the **Next step** line, and a dated line in
+   the Log. Order depends on rule 5:
+   - **Versioned plan** (committed with each step): update the progress log
+     first — record the commit subject/marker in `Commit / ref` (never try to
+     embed a commit's own SHA inside that same commit, and never amend after
+     recording a SHA) — then run rule 3 (e.g. commit code and plan together).
+   - **Local plan** (not committed): run rule 3 first (e.g. commit the step's
+     code), then update the progress log with the resulting commit SHA.
+   Don't push, open PRs or touch shared state unless rule 3 says so.
 
 If you hit a decision the plan doesn't cover, stop and ask the user; record
 the answer in **Decisions** before continuing. If the plan turns out to be

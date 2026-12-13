@@ -31,19 +31,6 @@ claude plugin marketplace update mattiapispisa
 claude plugin update agentic-workflow@mattiapispisa
 ```
 
-## Migrating from mp-marketplace
-
-The marketplace was renamed from `mp-marketplace` to `mattiapispisa` (repo `MattiaPispisa/agent-plugins`), so the old install must be replaced:
-
-```bash
-claude plugin uninstall agentic-workflow@mp-marketplace
-claude plugin marketplace remove mp-marketplace
-claude plugin marketplace add MattiaPispisa/agent-plugins
-claude plugin install agentic-workflow@mattiapispisa
-```
-
-If you still have `claude-orchestration-kit`, first run `claude plugin uninstall claude-orchestration-kit@mp-marketplace`.
-
 ## Uninstall
 
 ```bash

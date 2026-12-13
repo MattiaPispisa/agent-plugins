@@ -14,60 +14,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Official validator: marketplace and plugin manifests.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate manifests (claude plugin validate)
+        run: |
+          npm install -g --silent @anthropic-ai/claude-code
+          claude plugin validate --strict .
+          for plugin in plugins/*/; do
+            claude plugin validate --strict "$plugin"
+          done
+
+      # The official validator tolerates malformed YAML frontmatter
+      # (e.g. an unquoted `argument-hint: [x]`), so parse it strictly here.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install PyYAML
-        run: python -m pip install --quiet pyyaml
-
-      - name: Validate manifests, frontmatter, and markdown links
+      - name: Validate skill/agent frontmatter (strict YAML)
         run: |
+          python -m pip install --quiet pyyaml
           python - <<'PY'
-          import glob
-          import json
-          import os
-          import re
-          import sys
-          import yaml
+          import glob, os, sys, yaml
 
           errors = []
-
-          # 1. JSON manifests and plugin sources
-          marketplace_path = ".claude-plugin/marketplace.json"
-          try:
-              with open(marketplace_path, encoding="utf-8") as f:
-                  marketplace = json.load(f)
-              for entry in marketplace.get("plugins", []):
-                  src = entry.get("source")
-                  if isinstance(src, str) and not os.path.isdir(src):
-                      errors.append(f"{marketplace_path}: missing plugin source '{src}'")
-          except Exception as e:
-              errors.append(f"{marketplace_path}: invalid JSON ({e})")
-
-          for path in sorted(glob.glob("plugins/*/.claude-plugin/plugin.json")):
-              try:
-                  with open(path, encoding="utf-8") as f:
-                      data = json.load(f)
-                  if not isinstance(data.get("name"), str) or not data["name"]:
-                      errors.append(f"{path}: missing or non-string 'name'")
-              except Exception as e:
-                  errors.append(f"{path}: invalid JSON ({e})")
-
-          # 2. Strict YAML frontmatter in skills and agents
-          md_targets = (
-              sorted(glob.glob("plugins/*/skills/*/SKILL.md"))
-              + sorted(glob.glob("plugins/*/agents/*.md"))
-          )
-          for path in md_targets:
-              with open(path, encoding="utf-8") as f:
-                  text = f.read()
-              if not text.startswith("---\n"):
-                  errors.append(f"{path}: missing opening YAML frontmatter")
-                  continue
+          paths = sorted(glob.glob("plugins/*/skills/*/SKILL.md")) + sorted(glob.glob("plugins/*/agents/*.md"))
+          for path in paths:
+              text = open(path, encoding="utf-8").read()
               parts = text.split("---\n", 2)
-              if len(parts) < 3:
-                  errors.append(f"{path}: unclosed YAML frontmatter")
+              if not text.startswith("---\n") or len(parts) < 3:
+                  errors.append(f"{path}: missing or unclosed YAML frontmatter")
                   continue
               try:
                   fm = yaml.safe_load(parts[1])
@@ -82,8 +60,6 @@ jobs:
                       errors.append(f"{path}: '{key}' must be a non-empty string")
               if "argument-hint" in fm and not isinstance(fm["argument-hint"], str):
                   errors.append(f"{path}: 'argument-hint' must be a string")
-              if "disable-model-invocation" in fm and not isinstance(fm["disable-model-invocation"], bool):
-                  errors.append(f"{path}: 'disable-model-invocation' must be a boolean")
               expected = (
                   os.path.basename(os.path.dirname(path))
                   if os.path.basename(path) == "SKILL.md"
@@ -92,22 +68,15 @@ jobs:
               if fm.get("name") != expected:
                   errors.append(f"{path}: name '{fm.get('name')}' does not match '{expected}'")
 
-          # 3. Relative markdown links
-          for path in sorted(glob.glob("**/*.md", recursive=True)):
-              with open(path, encoding="utf-8") as f:
-                  text = f.read()
-              for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", text):
-                  target = match.group(1).split("#", 1)[0].strip()
-                  if not target or target.startswith(("http://", "https://", "mailto:")):
-                      continue
-                  resolved = os.path.normpath(os.path.join(os.path.dirname(path), target))
-                  if not os.path.exists(resolved):
-                      errors.append(f"{path}: broken local link '{target}'")
-
+          for err in errors:
+              print(f"ERROR: {err}", file=sys.stderr)
           if errors:
-              for err in errors:
-                  print(f"ERROR: {err}", file=sys.stderr)
               sys.exit(1)
-
-          print(f"Validated manifests, {len(md_targets)} skill/agent files, and markdown links.")
+          print(f"Validated frontmatter of {len(paths)} skill/agent files.")
           PY
+
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress './**/*.md'
+          fail: true

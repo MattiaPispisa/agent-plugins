@@ -70,7 +70,7 @@ anything:
 - Read `CLAUDE.md` and `CONTEXT.md` (glossary) at the repo root if present,
   and reuse their terms.
 - Explore the relevant code grep-first (narrow with Grep/Glob, read only what
-  matters). For a large or unfamiliar area, delegate read-only exploration to
+  matters). For a large or unfamiliar area, delegate exploration to
   the `agentic-workflow:explorer` subagent; for external docs, to
   `agentic-workflow:researcher`. Give them self-contained briefs.
 - Work out what "done" means, what is in and out of scope, the constraints,
@@ -171,11 +171,11 @@ If the user's request already states a rule, record it and don't ask again.
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation;
    - doubts: nothing still decided "by assumption" that the user should own.
-2. **Fresh review.** Spawn one read-only subagent (`agentic-workflow:explorer`
-   if available) that has only the plan path. Brief it to act as the future
-   executor, read the plan (and the files it cites), and report — without
-   editing — ambiguities, missing information, contradictions, and steps it
-   couldn't execute as written. Treat its report as input, not verdict.
+2. **Fresh review.** Spawn `agentic-workflow:explorer` with only the plan
+   path. Brief it to act as the future executor, read the plan (and the files
+   it cites), and report ambiguities, missing information, contradictions,
+   and steps it couldn't execute as written. Treat its report as input, not
+   verdict.
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,
    update the plan, and run this phase again.

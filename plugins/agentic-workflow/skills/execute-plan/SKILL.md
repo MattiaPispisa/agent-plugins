@@ -47,9 +47,8 @@ For each step, from the next one onwards:
    - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
      available, else a general-purpose one) with a self-contained brief built
      from the step: goal, files, instructions, done-when, validation, the
-     decisions that apply, and the path of the plan file for reference. Tell
-     it not to run git commits/pushes or edit the plan file, and ask for a
-     short report back: what changed, what was run, open issues.
+     decisions that apply, and the path of the plan file for reference. Ask
+     for a short report back: what changed, what was run, open issues.
    - Mode `/agentic-workflow:orchestrate`: invoke the
      `agentic-workflow:orchestrate` skill with the plan path and the step
      number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn

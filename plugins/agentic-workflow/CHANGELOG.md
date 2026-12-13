@@ -8,12 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- GitHub Actions workflow (`.github/workflows/validate.yml`) validating JSON manifests, strict YAML frontmatter, and relative Markdown links.
+- GitHub Actions workflow (`.github/workflows/validate.yml`): manifests via `claude plugin validate --strict`, strict YAML frontmatter for skills/agents, and local Markdown links via lychee.
 
 ### Changed
 
 - `blueprint`: trimmed description, used `${CLAUDE_SKILL_DIR}` for internal files, accepted chat context in Phase 0, and noted the 4-option multi-select limit.
-- `execute-plan` and `worker`: blocked worker git/plan edits, split `before`/`after` checkpoints, skipped duplicate `/agentic-workflow:orchestrate` checks, and tracked `in progress` steps and 2x worker stops.
+- `execute-plan`: split `before`/`after` checkpoints, skipped duplicate `/agentic-workflow:orchestrate` checks, and tracked `in progress` steps and 2x worker stops.
+- `blueprint`: fresh review delegates to `agentic-workflow:explorer` without restating its read-only rules.
 
 ### Fixed
 

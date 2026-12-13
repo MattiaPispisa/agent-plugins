@@ -21,8 +21,6 @@ Rules:
   read to confirm, don't skip the confirm step.
 - Make the smallest change that satisfies the brief. Don't refactor
   unrelated code.
-- Never run git commits or pushes, and never edit plan or progress-log files —
-  leave git operations and progress tracking to the calling session.
 - After editing, verify: run the test suite / build / linter relevant to
   what you touched. If none exists for this change, say so explicitly
   rather than skipping verification silently.

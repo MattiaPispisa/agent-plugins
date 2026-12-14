@@ -82,34 +82,47 @@ Every fact you can verify yourself is not a question for the user.
 
 ## Phase 2b — Size the task
 
-Match the amount of procedure to the task. Classify it as **small** only if
-all of these hold; otherwise, or when unsure, it is **standard**:
+Match the amount of procedure to the task.
+
+**Trivial tasks first.** If the whole task is one obvious edit with no
+doubts — something the user could simply ask for — a plan file may cost more
+than the work. Say so and ask (one question): write the plan anyway, or stop
+here so the user can ask for the change directly. Recommend stopping. Don't
+do the work yourself either way. If the user wants the plan, size it below.
+
+Classify the task as **small** only if all of these hold; otherwise, or when
+unsure, it is **standard**:
 - it fits in at most 3 steps, each one a single subagent can finish and
   verify in one go;
 - it touches one area of the code (a module, a skill, a feature folder),
   a handful of files;
 - no step is complex or delicate in the sense of
-  `${CLAUDE_SKILL_DIR}/references/execution-rules.md` § 7 (nothing that
-  needs `/agentic-workflow:orchestrate` or a human checkpoint);
+  `${CLAUDE_SKILL_DIR}/references/execution-rules.md` § 7 (Rule 6 — complex
+  or delicate steps): nothing that needs `/agentic-workflow:orchestrate` or
+  a human checkpoint;
 - no open doubt is about scope or architecture — at most details.
 
 State the size in one line with the reason, and that the user can ask for
 the other size at any time (e.g. "Sized as small: one file, two steps, no
 risky changes — say so if you want the full procedure"). This is not a
-question: go on with the next phase. If the user asks for the other size,
-switch; if they ask for `small` on a task that fails a criterion above, say
-which one once, then follow their choice. Record an override in
-**Decisions**.
+question: go on with the next phase.
 
-Re-size when the facts change: if a later phase shows a `small` task fails a
-criterion (more steps, a delicate step, an architectural doubt), say so and
-switch to `standard`.
+**Override.** If the user asks for the other size, switch and record it in
+**Decisions**. If they ask for `small` on a task that fails a criterion, say
+which one once, then follow their choice — but a complex or delicate step
+keeps its safeguards: give it the **Mode** and **Human checkpoint** fields
+of `plan-template.md` and settle Rule 6 for it in Phase 4.
 
-**Trivial tasks.** If the whole task is one obvious edit with no doubts —
-something the user could simply ask for — a plan file may cost more than the
-work. Say so and ask (one question): write the plan anyway, or stop here so
-the user can ask for the change directly. Recommend stopping. Don't do the
-work yourself either way.
+**Re-sizing.** If a later phase shows that a `small` task fails a criterion
+(more steps, a delicate step, an architectural doubt), say so. If you chose
+the size, switch to `standard`; if the user chose it, ask whether to switch.
+When switching to `standard`:
+- keep every answer already given, including the execution rules agreed in
+  the single Phase 4 question;
+- ask what `small` skipped: Rule 6, and the Decisions marked "default"
+  (as Phase 3 questions);
+- if the plan is already written, move it onto `plan-template.md`, adding
+  the fields the small template lacks (Mode, Depends on, Human checkpoint).
 
 ## Phase 3 — Clarify the work, one question at a time
 
@@ -192,8 +205,9 @@ If the user's request already states a rule, record it and don't ask again.
 Still look for project-specific defaults as `execution-rules.md` § 1
 describes, then show the full proposed set in the question (agent
 management, step validation with exact commands, next step, final
-validation, plan file in git; no orchestrate steps, since a small task has
-none). Options: confirm them all (recommended), customise some, and the
+validation, plan file in git). Rule 6 is not part of it: a small task has
+no complex or delicate steps, except one the user kept by override (Phase
+2b), for which Rule 6 is asked separately. Options: confirm them all (recommended), customise some, and the
 "discuss" option. On "customise", ask which rules to change and settle only
 those, one at a time, as above.
 
@@ -219,6 +233,8 @@ those, one at a time, as above.
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation;
    - doubts: nothing still decided "by assumption" that the user should own.
+     Decisions marked "default" (small) are not findings unless they would
+     change the steps: the user reviews them at hand-off.
 2. **Fresh review.** Spawn `agentic-workflow:explorer` with only the plan
    path. Brief it to act as the future executor, read the plan (and the files
    it cites), and report ambiguities, missing information, contradictions,
@@ -232,11 +248,13 @@ Leave the loop only when both reviews come back clean; then set the status to
 `ready`. If three rounds pass and new doubts keep appearing, tell the user
 so — the goal itself may need splitting.
 
-**Small:** run the self review and the fresh review once. Fix in the plan
-what needs no new information and don't review again for those fixes. Run
-this phase again only if a finding needed the user's input (back to Phase 3
-or 4), since the answer may have changed the steps. Then set the status to
-`ready`.
+**Small:** run the self review and the fresh review once. Tell the fresh
+reviewer that Decisions marked "default" are intentional and worth reporting
+only if they would change the steps. Fix in the plan what needs no new
+information and don't review again for those fixes. Run this phase again
+only if a finding needed the user's input (back to Phase 3 or 4), since the
+answer may have changed the steps; the three-round limit above applies.
+Then set the status to `ready`.
 
 ## Phase 7 — Hand off
 

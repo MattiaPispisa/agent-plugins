@@ -8,8 +8,10 @@ and follows *When a doubt needs a conversation* in Phase 3 of `SKILL.md`.
 
 For a **small** task (Phase 2b of `SKILL.md`), the same rules and defaults
 apply, but they are proposed together in a single question and only the ones
-the user wants to change are settled one at a time. Rule 6 doesn't apply: a
-small task has no complex or delicate steps.
+the user wants to change are settled one at a time. Rule 6 (complex or
+delicate steps) is asked only for such a step the user kept in a small plan
+by override (Phase 2b of `SKILL.md`). The fixed failure-handling rule (§ 8)
+always applies.
 
 ## Contents
 

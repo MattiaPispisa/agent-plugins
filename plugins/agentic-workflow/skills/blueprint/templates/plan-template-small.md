@@ -48,8 +48,11 @@
 
 ## 6. Steps
 
-<!-- At most 3 steps, run in order. Each step is run as execution rule 1
-     says; no step needs /agentic-workflow:orchestrate or a human checkpoint. -->
+<!-- At most 3 steps. Each step is run as execution rule 1 says. A complex
+     or delicate step the user kept here by override also gets the Mode and
+     Human checkpoint fields of plan-template.md. -->
+
+Steps run in order, one at a time.
 
 ### Step 1 — <title>
 

@@ -6,6 +6,11 @@ rules literally. Settle each rule below with the user, **one question at a
 time**, recommended option first. Each question offers the "discuss" option
 and follows *When a doubt needs a conversation* in Phase 3 of `SKILL.md`.
 
+For a **small** task (Phase 2b of `SKILL.md`), the same rules and defaults
+apply, but they are proposed together in a single question and only the ones
+the user wants to change are settled one at a time. Rule 6 doesn't apply: a
+small task has no complex or delicate steps.
+
 ## Contents
 
 1. Where to look for project-specific defaults
@@ -76,8 +81,9 @@ re-reading the original goal against the result.
 
 ## 6. Rule 5 — Plan file in git
 
-Ask every time; recommend "versioned" unless the project ignores `.claude/`
-or the user keeps plans private.
+Ask every time (for a small task, as part of the single question);
+recommend "versioned" unless the project ignores `.claude/` or the user keeps
+plans private.
 
 - **Versioned:** the plan file and its progress log are committed with each
   step, so anyone (or any machine) resuming knows where things stand.

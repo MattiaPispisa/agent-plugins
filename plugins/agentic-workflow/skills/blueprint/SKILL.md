@@ -2,10 +2,10 @@
 name: blueprint
 description: >-
   Turn context and a goal into an agreed, executable Markdown plan under
-  .claude/plans/. Verifies all referenced context is readable, resolves
-  doubts one question at a time, agrees execution rules, and refines the
-  plan before hand-off. Plans only; execution is handled by
-  /agentic-workflow:execute-plan.
+  .claude/plans/. Verifies all referenced context is readable, sizes the
+  task to scale the procedure, resolves doubts one question at a time,
+  agrees execution rules, and refines the plan before hand-off. Plans only;
+  execution is handled by /agentic-workflow:execute-plan.
 argument-hint: "<context + goal>"
 disable-model-invocation: true
 ---
@@ -28,7 +28,9 @@ Write this skill's questions and the plan in the language the user wrote the
 request in.
 
 Work through the phases in order. Phases 3–6 form a loop; don't leave it while
-doubts remain.
+doubts remain. Phase 2b sizes the task: a `small` task runs a lighter
+version of Phases 3–6 (marked **Small** where it differs) and uses a shorter
+plan template; everything else is the same for both sizes.
 
 ## Phase 0 — Gate: context and goal
 
@@ -77,6 +79,37 @@ anything:
   and the risks.
 
 Every fact you can verify yourself is not a question for the user.
+
+## Phase 2b — Size the task
+
+Match the amount of procedure to the task. Classify it as **small** only if
+all of these hold; otherwise, or when unsure, it is **standard**:
+- it fits in at most 3 steps, each one a single subagent can finish and
+  verify in one go;
+- it touches one area of the code (a module, a skill, a feature folder),
+  a handful of files;
+- no step is complex or delicate in the sense of
+  `${CLAUDE_SKILL_DIR}/references/execution-rules.md` § 7 (nothing that
+  needs `/agentic-workflow:orchestrate` or a human checkpoint);
+- no open doubt is about scope or architecture — at most details.
+
+State the size in one line with the reason, and that the user can ask for
+the other size at any time (e.g. "Sized as small: one file, two steps, no
+risky changes — say so if you want the full procedure"). This is not a
+question: go on with the next phase. If the user asks for the other size,
+switch; if they ask for `small` on a task that fails a criterion above, say
+which one once, then follow their choice. Record an override in
+**Decisions**.
+
+Re-size when the facts change: if a later phase shows a `small` task fails a
+criterion (more steps, a delicate step, an architectural doubt), say so and
+switch to `standard`.
+
+**Trivial tasks.** If the whole task is one obvious edit with no doubts —
+something the user could simply ask for — a plan file may cost more than the
+work. Say so and ask (one question): write the plan anyway, or stop here so
+the user can ask for the change directly. Recommend stopping. Don't do the
+work yourself either way.
 
 ## Phase 3 — Clarify the work, one question at a time
 
@@ -129,6 +162,11 @@ Stop asking when no remaining doubt would change the plan. Then draft the
 step breakdown privately: each step small enough for a single subagent to
 finish and verify in one go, with an observable "done when".
 
+**Small:** ask only the doubts whose answer would change the steps. Settle
+detail-level doubts with the project's conventions or the obvious default,
+and record each in **Decisions** with "default" in the *Why* column, so the
+user can see and change them at hand-off.
+
 ## Phase 4 — Agree how the work will be executed
 
 Once the work is well defined, agree the execution rules — again one question
@@ -150,13 +188,23 @@ defaults. In short:
 
 If the user's request already states a rule, record it and don't ask again.
 
+**Small:** agree all the rules in **one** question instead of one per rule.
+Still look for project-specific defaults as `execution-rules.md` § 1
+describes, then show the full proposed set in the question (agent
+management, step validation with exact commands, next step, final
+validation, plan file in git; no orchestrate steps, since a small task has
+none). Options: confirm them all (recommended), customise some, and the
+"discuss" option. On "customise", ask which rules to change and settle only
+those, one at a time, as above.
+
 ## Phase 5 — Write the plan
 
 - **Path**: the one the user gave; otherwise `.claude/plans/<slug>.md` in the
   project root (`<slug>` = short kebab-case of the goal). If the file exists,
   don't overwrite it: ask, or add a numeric suffix.
 - **Structure**: copy `${CLAUDE_SKILL_DIR}/templates/plan-template.md`
-  and fill every section. Delete the template's guidance comments.
+  (standard) or `${CLAUDE_SKILL_DIR}/templates/plan-template-small.md`
+  (small) and fill every section. Delete the template's guidance comments.
 - Each step's **Instructions** must be a self-contained brief for an agent with
   no context: exact paths, decisions that apply, what to hand back.
 - Initialise the **Progress log** at the bottom: all steps `todo`, next step =
@@ -184,11 +232,17 @@ Leave the loop only when both reviews come back clean; then set the status to
 `ready`. If three rounds pass and new doubts keep appearing, tell the user
 so — the goal itself may need splitting.
 
+**Small:** run the self review and the fresh review once. Fix in the plan
+what needs no new information and don't review again for those fixes. Run
+this phase again only if a finding needed the user's input (back to Phase 3
+or 4), since the answer may have changed the steps. Then set the status to
+`ready`.
+
 ## Phase 7 — Hand off
 
-Report briefly: the plan path, the steps in one line each (marking those that
-run via `/agentic-workflow:orchestrate`), the execution rules agreed, and how
-to start:
+Report briefly: the plan path, the size, the steps in one line each (marking
+those that run via `/agentic-workflow:orchestrate`), the execution rules
+agreed, the decisions taken as defaults (small), and how to start:
 
 ```
 /agentic-workflow:execute-plan <plan path>

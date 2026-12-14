@@ -53,6 +53,8 @@ For each step, from the next one onwards:
      `agentic-workflow:orchestrate` skill with the plan path and the step
      number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn
      subagents, so this runs in the main session.
+   - No **Mode** field (small plans): run the step as rule 1 says. A missing
+     **Human checkpoint** field means no checkpoint.
    - Independent steps may run in parallel only if the rules allow it.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's

@@ -49,6 +49,15 @@
    step, stop, record the blocker in the progress log and report to the user.
    A decision this plan doesn't cover is also a reason to stop and ask; record
    the answer in Decisions.
+7. **Model tiers:** every step has a Tier; spawn its subagents with that
+   tier's model and effort. A step with no Tier uses `balanced`, or
+   `strong` if it runs via `/agentic-workflow:orchestrate`.
+
+   | Tier | Model | Effort |
+   | --- | --- | --- |
+   | light | sonnet | low |
+   | balanced | sonnet | medium |
+   | strong | opus | medium |
 
 ## 6. Steps
 
@@ -56,6 +65,7 @@
 
 - **Goal:**
 - **Mode:** subagent (`agentic-workflow:worker`) <!-- or: `/agentic-workflow:orchestrate` — why it is complex/delicate -->
+- **Tier:** balanced <!-- light | balanced | strong — see execution rule 7 -->
 - **Depends on:** — <!-- step numbers -->
 - **Files / areas:**
 - **Instructions:** <!-- self-contained brief for an agent with no context -->

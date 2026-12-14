@@ -49,11 +49,16 @@ For each step, from the next one onwards:
      from the step: goal, files, instructions, done-when, validation, the
      decisions that apply, and the path of the plan file for reference. Ask
      for a short report back: what changed, what was run, open issues.
+     Spawn it with the `model` and `effort` of the step's **Tier** as the
+     plan's model-tiers rule (rule 7) maps it; a step with no Tier uses
+     `balanced`. A plan with no model-tiers rule (written before it
+     existed): pass neither, so the agent's own defaults apply.
    - Mode `/agentic-workflow:orchestrate`: invoke the
      `agentic-workflow:orchestrate` skill with the plan path and the step
      number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn
      subagents, so this runs in the main session.
-   - No **Mode** field (small plans): run the step as rule 1 says. A missing
+   - No **Mode** field (small plans): run the step as rule 1 says, using the
+     step's Tier as above for any subagent it spawns. A missing
      **Human checkpoint** field means no checkpoint.
    - Independent steps may run in parallel only if the rules allow it.
 2. **Validate independently** (rule 2): run the validation commands yourself,
@@ -64,7 +69,7 @@ For each step, from the next one onwards:
    the step has an `after` **human checkpoint**, stop after validation and
    wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to
-   fix. If the same failure happens twice — including when `worker` already
+   fix, on the same tier as the step. If the same failure happens twice — including when `worker` already
    stopped after hitting the same error twice internally — follow rule 6
    failure handling: stop, mark the step `blocked` in the progress log with
    what was tried, and report to the user.

@@ -173,7 +173,8 @@ options may miss the point, or the user may need to rethink the question.
 
 Stop asking when no remaining doubt would change the plan. Then draft the
 step breakdown privately: each step small enough for a single subagent to
-finish and verify in one go, with an observable "done when".
+finish and verify in one go, with an observable "done when", and a tier
+(Rule 7 in `execution-rules.md`).
 
 **Small:** ask only the doubts whose answer would change the steps. Settle
 detail-level doubts with the project's conventions or the obvious default,
@@ -198,6 +199,9 @@ defaults. In short:
 5. **Plan file in git** — versioned with the work or kept local.
 6. **Complex or delicate steps** — propose running them via
    `/agentic-workflow:orchestrate`.
+7. **Model tiers** — default: `light` → sonnet/low, `balanced` →
+   sonnet/medium, `strong` → opus/medium; show the tier proposed for each
+   step.
 
 If the user's request already states a rule, record it and don't ask again.
 
@@ -205,11 +209,12 @@ If the user's request already states a rule, record it and don't ask again.
 Still look for project-specific defaults as `execution-rules.md` § 1
 describes, then show the full proposed set in the question (agent
 management, step validation with exact commands, next step, final
-validation, plan file in git). Rule 6 is not part of it: a small task has
-no complex or delicate steps, except one the user kept by override (Phase
-2b), for which Rule 6 is asked separately. Options: confirm them all (recommended), customise some, and the
-"discuss" option. On "customise", ask which rules to change and settle only
-those, one at a time, as above.
+validation, plan file in git, model tiers with each step's tier). Rule 6 is
+not part of it: a small task has no complex or delicate steps, except one
+the user kept by override (Phase 2b), for which Rule 6 is asked separately.
+Options: confirm them all (recommended), customise some, and the "discuss"
+option. On "customise", ask which rules to change and settle only those,
+one at a time, as above.
 
 ## Phase 5 — Write the plan
 
@@ -231,7 +236,8 @@ those, one at a time, as above.
    - coherence: no contradictions between Decisions, Execution rules and
      Steps; dependencies run in a valid order;
    - executability: every step has instructions, "done when" and validation
-     an agent can act on without this conversation;
+     an agent can act on without this conversation, and a tier the mapping
+     defines; no step names a model directly;
    - doubts: nothing still decided "by assumption" that the user should own.
      Decisions marked "default" (small) are not findings unless they would
      change the steps: the user reviews them at hand-off.
@@ -258,8 +264,9 @@ Then set the status to `ready`.
 
 ## Phase 7 — Hand off
 
-Report briefly: the plan path, the size, the steps in one line each (marking
-those that run via `/agentic-workflow:orchestrate`), the execution rules
+Report briefly: the plan path, the size, the steps in one line each with
+their tier (marking those that run via `/agentic-workflow:orchestrate`), the
+execution rules
 agreed, the decisions taken as defaults (small), and how to start:
 
 ```

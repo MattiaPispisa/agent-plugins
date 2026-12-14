@@ -3,6 +3,7 @@
 <!-- Guidance comments like this one are for the author: delete them all. -->
 
 - **Status:** draft <!-- draft | ready | in progress | blocked | done -->
+- **Size:** standard
 - **Created:** <YYYY-MM-DD>
 - **Plan file:** `<path of this file>`
 - **Execute with:** `/agentic-workflow:execute-plan <path of this file>`

@@ -17,7 +17,13 @@ plan in .claude/plans/<slug>.md
 /agentic-workflow:orchestrate
 ```
 
-- `/agentic-workflow:blueprint`: plans only, executes nothing. Asks one question at a time, agrees how the work will be executed, writes the plan file, then suggests `/agentic-workflow:execute-plan`.
+- `/agentic-workflow:blueprint`: plans only, executes nothing. It offers:
+  - **Context gate**: checks that every file, link or image you refer to is readable before planning.
+  - **Small / standard sizing**: a small task gets fewer questions, a single review pass and a shorter plan. A trivial one gets the suggestion to skip the plan. You can override the size.
+  - **One question at a time**, recommended option first, with the option to discuss a doubt in chat.
+  - **Customisable workflow**: agrees the execution rules with you, starting from the project's defaults. The rules cover who does the work, how each step is validated, what happens between steps (commit, push, PR, stop for review), the final validation, and whether the plan is versioned.
+  - **`/agentic-workflow:orchestrate` for complex or delicate steps**, with optional human checkpoints.
+  - **Self-contained plan** in `.claude/plans/<slug>.md`, reviewed by a fresh agent with no chat context, then handed off to `/agentic-workflow:execute-plan`.
 - `/agentic-workflow:execute-plan`: **optional**. Runs the plan step by step through subagents, validates each step and keeps the plan's progress log so work can be resumed. You can also run the plan another way.
 - `/agentic-workflow:orchestrate`: for a single complex task, with or without a plan. `/agentic-workflow:execute-plan` uses it for steps marked complex or delicate.
 

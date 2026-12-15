@@ -251,8 +251,7 @@ one at a time, as above.
      an agent can act on without this conversation, and — unless Rule 7 is
      "not used" — a tier the mapping defines (`strong` for orchestrate
      steps unless the user chose otherwise); concrete model names appear
-     only in the tier mapping, not
-     in steps, Decisions or other rules;
+     only in the tier mapping, not in steps, Decisions or other rules;
    - doubts: nothing still decided "by assumption" that the user should own.
      Decisions marked "default" (small) are not findings unless they would
      change the steps: the user reviews them at hand-off.
@@ -281,8 +280,8 @@ Then set the status to `ready`.
 
 Report briefly: the plan path, the size, the steps in one line each with
 their tier (marking those that run via `/agentic-workflow:orchestrate`), the
-execution rules
-agreed, the decisions taken as defaults (small), and how to start:
+execution rules agreed, the decisions taken as defaults (small), and how to
+start:
 
 ```
 /agentic-workflow:execute-plan <plan path>

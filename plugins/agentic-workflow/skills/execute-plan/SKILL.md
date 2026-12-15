@@ -59,7 +59,9 @@ For each step, from the next one onwards:
      step's tier for any subagent it spawns. A missing **Human checkpoint**
      field means no checkpoint.
    - Steps in a parallel group (rule 1): run the group as *Parallel groups*
-     below describes. Never run steps in parallel otherwise.
+     below describes. When that section says to run a step sequentially,
+     run it with the bullets above, without `isolation`. Never run steps in
+     parallel otherwise.
 
    **Tier** (rule 7, model tiers): every subagent you spawn for a step —
    including one sent to fix a failed validation — gets the `model` and
@@ -67,8 +69,8 @@ For each step, from the next one onwards:
    step with no Tier uses `balanced`, or `strong` if its Mode is
    `/agentic-workflow:orchestrate`. A plan with no model-tiers rule (written
    before it existed, or marked "not used"): pass neither, so the agents'
-   own defaults apply. Work
-   the main session does itself runs on the session's model.
+   own defaults apply. Work the main session does itself runs on the
+   session's model.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's
    "all tests pass" is a claim to verify, not evidence. If the step ran via
@@ -130,7 +132,9 @@ instead of § 3 points 1–4:
      `git rev-parse --show-toplevel` must differ from `<main>`. Otherwise,
      run nothing else and report it;
    - read every path in the brief as relative to the repository root, and
-     work only inside its worktree, never under `<main>`;
+     work only inside its worktree, never under `<main>`. The one exception:
+     the plan file is at `<main>/<plan path>` — read it there if needed,
+     never edit it;
    - run `git reset --hard <base>` and check that `git rev-parse HEAD`
      prints `<base>` (a new worktree may start from the default branch);
    - run the plan's worktree setup command, if any;
@@ -144,9 +148,15 @@ instead of § 3 points 1–4:
    it is reported.
 3. **Integrate one step at a time, in plan order**, once all have reported.
    For each step, with `<ref>` the commit recorded in its Notes:
-   1. **No work to bring back** — the worker reported it wasn't in its own
-      worktree, `<ref>` doesn't exist, or `git rev-list --count <base>..<ref>`
-      is 0: go to point 3.4.
+   1. **Worker stopped** — it reported a decision the plan doesn't cover,
+      or stopped after the same error twice: don't re-run it. Handle it as
+      in the sequential flow (§ 3 point 3 failure handling, or stop and ask
+      for an uncovered decision).
+      **No work to bring back** — the worker reported it wasn't in its own
+      worktree, `<ref>` doesn't exist, `git merge-base --is-ancestor <base>
+      <ref>` fails (it didn't start from the base, so merging it would bring
+      unrelated commits), or `git rev-list --count <base>..<ref>` is 0: go
+      to point 3.4.
    2. **Check** that it merges cleanly without touching the working tree:
       `git merge-tree --write-tree HEAD <ref>`. Exit code 0 = clean, 1 =
       conflict; any other code: stop and report it.

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- `blueprint`: scales the procedure to the size of the task ([#6](https://github.com/MattiaPispisa/agent-plugins/issues/6)). A new Phase 2b sizes the task as `small` or `standard`, and the user can override it. For `small`: only the doubts that change the steps are asked, all execution rules are agreed in one question, the fresh review runs once, and the plan uses the lighter `plan-template-small.md`. Complex or delicate steps keep orchestrate and checkpoints even when the user forces `small`. For a trivial task, it suggests skipping the plan. `standard` is unchanged.
+- `blueprint`: scales the procedure to the size of the task ([#6](https://github.com/MattiaPispisa/agent-plugins/issues/6)). A new Phase 2b sizes the task as `small` or `standard`, and the user can override it. For `small`: only the doubts that change the steps are asked, all execution rules are agreed in one question, the fresh review runs once, and the plan uses the lighter `plan-template-small.md`. Complex or delicate steps keep their orchestrate and checkpoint options even when the user forces `small`. For a trivial task, it suggests skipping the plan. `standard` is unchanged.
 - `execute-plan`: steps without a Mode or Human checkpoint field (small plans) run as execution rule 1 says, with no checkpoint.
 - README: `/agentic-workflow:blueprint` is described as a list of what it offers.
 

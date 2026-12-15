@@ -90,8 +90,9 @@
 
 <!-- Status: todo | in progress | done | blocked | skipped
      Parallel group: all its steps are `in progress` together; the Log
-     records the base commit; Notes holds each step's worktree branch (or
-     commit) and path until it is integrated; "Next step" names the group
+     records the base commit; Notes holds each step's worktree commit,
+     branch and path until the worktree is cleaned up; "Next step" names the
+     group
      (e.g. "Steps 2, 3 — parallel group"). -->
 
 **Next step:** Step 1 — <title>

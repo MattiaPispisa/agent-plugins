@@ -120,7 +120,8 @@ When switching to `standard`:
 - keep every answer already given, including the execution rules agreed in
   the single Phase 4 question;
 - ask what `small` skipped: Rule 6 (then revisit the tiers of the steps it
-  marks), and the Decisions marked "default" (as Phase 3 questions);
+  marks), parallel groups (Rule 1) if at least 2 steps are independent, and
+  the Decisions marked "default" (as Phase 3 questions);
 - if the plan is already written, move it onto `plan-template.md`, adding
   the fields the small template lacks (Mode, Depends on, Human checkpoint).
 
@@ -238,10 +239,10 @@ one at a time, as above.
 1. **Self review.** Re-read the whole file against the goal and check:
    - coverage: doing all the steps achieves the goal and nothing out of scope;
    - coherence: no contradictions between Decisions, Execution rules and
-     Steps; dependencies run in a valid order; every step in a parallel
-     group is independent of the others in it (no **Depends on** between
-     them, no overlapping **Files / areas**, no orchestrate step or human
-     checkpoint);
+     Steps; dependencies run in a valid order; every parallel group meets
+     the conditions in `execution-rules.md` (consecutive, independent steps;
+     no orchestrate step or human checkpoint; Rule 3 commits after every
+     step; a standard plan);
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation, and a tier the mapping
      defines (`strong` for orchestrate steps unless the user chose

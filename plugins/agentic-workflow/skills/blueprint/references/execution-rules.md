@@ -65,12 +65,20 @@ one by one.
 Propose it only when all of these hold; otherwise don't offer it:
 - at least 2 steps are **independent**: neither depends on the other
   (**Depends on**) and their **Files / areas** don't overlap;
+- the steps of a group are **consecutive** in plan order: the executor runs
+  a whole group when it reaches its first step, so a step between them
+  would run late;
 - none of them runs via `/agentic-workflow:orchestrate` (it runs in the main
   session) or has a human checkpoint;
-- the project is a git repository with at least one commit;
+- the project is a git repository with at least one commit, and the
+  machine that executes has git 2.38 or later (the executor checks this
+  and falls back to sequential steps if not);
 - Rule 3 commits after every step: a worktree only contains committed work,
   so everything a group builds on must be committed before it starts;
 - the plan is **standard**: small plans stay sequential.
+
+Rules 3 and 6 are settled after Rule 1. Once they are, re-check these
+conditions and drop any group that breaks them, telling the user.
 
 Worktrees contain tracked files only: dependencies, `.env` and build output
 are missing. If the workers need them to run their own checks, record a

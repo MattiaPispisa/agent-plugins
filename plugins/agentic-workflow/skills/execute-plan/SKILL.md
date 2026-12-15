@@ -28,8 +28,8 @@ user — knows exactly which step is done and which comes next.
    `/agentic-workflow:blueprint`.
 3. From the **Progress log**, find the next step (first one not `done` or
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
-   log before going on. A parallel group left `in progress` resumes as
-   *Parallel groups* step 5 describes.
+   log before going on. A parallel group left `in progress` or `blocked`
+   resumes as *Parallel groups* point 5 describes.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
    unexpected changes (the plan file itself being new or modified is
@@ -102,61 +102,79 @@ it: explain, propose the amendment, and apply it only once the user agrees.
 
 ### Parallel groups
 
-When the next step is the first of a parallel group listed in rule 1, run
-the whole group this way instead of steps 1–4 above:
+A parallel group is only one listed as `Parallel groups: [...]` in rule 1.
+Any other wording about parallel steps (plans written before 1.1.0): run
+those steps sequentially and say so.
+
+When the next step belongs to a parallel group, run the group this way
+instead of § 3 points 1–4:
 
 1. **Start.**
    - Check `git version` is 2.38 or later (`git merge-tree --write-tree`
      needs it). If not, say so and run the group's steps sequentially.
-   - Make sure everything before the group is committed: `git status`
-     shows nothing but the plan file.
+   - Note your own checkout, `git rev-parse --show-toplevel` (`<main>`).
    - If `git check-ignore -q .claude/worktrees/` fails, add
-     `.claude/worktrees/` to `.git/info/exclude`, so worktrees are never
-     committed as embedded repositories.
+     `.claude/worktrees/` to the file `git rev-parse --git-path
+     info/exclude` prints, so worktrees are never committed as embedded
+     repositories.
+   - `git status` must show nothing but the plan file. If it shows anything
+     else, stop and ask the user; don't commit, stash or discard it
+     yourself.
    - Note the base, `git rev-parse HEAD`, in a Log line. Mark every step of
      the group `in progress`, and set **Next step** to the group.
 2. **Spawn** one subagent per step, all in the same message, each with
    `isolation: "worktree"` and the step's tier. Besides the usual brief, tell
    it to:
-   - first check it is in a linked worktree: `git rev-parse --git-dir` must
-     differ from `git rev-parse --git-common-dir`. If they are equal, run
-     nothing else and report it;
-   - then run `git reset --hard <base>` and check that `git rev-parse HEAD`
+   - first check it is in its own worktree: `git rev-parse --git-dir` must
+     differ from `git rev-parse --git-common-dir`, and
+     `git rev-parse --show-toplevel` must differ from `<main>`. Otherwise,
+     run nothing else and report it;
+   - read every path in the brief as relative to the repository root, and
+     work only inside its worktree, never under `<main>`;
+   - run `git reset --hard <base>` and check that `git rev-parse HEAD`
      prints `<base>` (a new worktree may start from the default branch);
    - run the plan's worktree setup command, if any;
    - touch only the step's **Files / areas**;
-   - when done, commit its work in the worktree, and report the branch name
-     (`git branch --show-current`), the commit (`git rev-parse HEAD`) and
-     the worktree path (`pwd`) along with the usual report.
+   - when done, commit its work in the worktree, and report the commit
+     (`git rev-parse HEAD`), the branch (`git branch --show-current`, may
+     be empty) and the worktree path (`git rev-parse --show-toplevel`)
+     along with the usual report.
 
-   Record each branch (or commit, if the branch is empty) and path in that
-   step's **Notes** as soon as it is reported.
+   Record each step's commit, branch and path in its **Notes** as soon as
+   it is reported.
 3. **Integrate one step at a time, in plan order**, once all have reported.
-   For each step, with `<ref>` its branch or commit:
-   1. **No work to bring back** — the worker reported it wasn't in a
+   For each step, with `<ref>` the commit recorded in its Notes:
+   1. **No work to bring back** — the worker reported it wasn't in its own
       worktree, `<ref>` doesn't exist, or `git rev-list --count <base>..<ref>`
-      is 0: go to 3.4.
+      is 0: go to point 3.4.
    2. **Check** that it merges cleanly without touching the working tree:
       `git merge-tree --write-tree HEAD <ref>`. Exit code 0 = clean, 1 =
       conflict; any other code: stop and report it.
-   3. **Clean:** `git merge --squash <ref>`, then validate the step (rule 2)
-      in the main working tree, handle failures (step 3 above, now
+   3. **Clean:** `git merge --squash <ref>`, then validate the step (§ 3
+      point 2) in the main working tree, handle failures (§ 3 point 3, now
       sequentially in the main working tree), and update the progress log
-      and apply rules 3 and 5 (step 4 above).
+      and apply rules 3 and 5 (§ 3 point 4).
    4. **Conflict, or no work to bring back:** don't resolve it by guessing.
       Run that step again sequentially, on top of what is already
-      integrated, with steps 1–4 above. If it fails the same way again,
+      integrated, with § 3 points 1–4. If it fails the same way again,
       follow rule 6 failure handling.
-4. **Clean up** each worktree once its step is committed or re-run:
-   `git worktree remove --force <path>` (run `git worktree unlock <path>`
-   first if it is locked) and `git branch -D <branch>`.
+4. **Clean up** each worktree once its step is committed or re-run — only a
+   path under `<main>/.claude/worktrees/` reported by a worker that was in
+   its own worktree, never `<main>` itself: run `git worktree unlock <path>`
+   if it is locked, `git worktree remove --force <path>`, then
+   `git branch -D <branch>` if a branch was reported.
 5. **Resume after an interruption.**
    - Changes left by an interrupted integration (a squash not yet
      committed) show up in the orient check: stop and ask, as it says.
-   - For each step of the group still `in progress`: if the branch or
-     commit recorded in Notes still exists and has the worker's work,
-     integrate it (point 3, with the base from the Log); otherwise run the
-     step again sequentially. Steps already `done` stay done.
+   - Go through the group in plan order from its first step not `done`,
+     whether `in progress` or `blocked` (a `blocked` one only once the user
+     has resolved it). For each: if `git log` already has the step's commit
+     (a local plan commits before logging), mark it `done`; else if the
+     commit in its Notes still exists and has the worker's work, integrate
+     it (point 3, with the base from the Log); otherwise run the step again
+     sequentially.
+   - Steps already `done` whose Notes still record a worktree: clean it up
+     (point 4).
    - Worktrees under `.claude/worktrees/` that no step's Notes records (a
      worker that never reported): list them to the user, don't delete them.
 

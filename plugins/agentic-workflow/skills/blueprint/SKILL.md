@@ -119,9 +119,12 @@ the size, switch to `standard`; if the user chose it, ask whether to switch.
 When switching to `standard`:
 - keep every answer already given, including the execution rules agreed in
   the single Phase 4 question;
-- ask what `small` skipped: Rule 6 (then revisit the tiers of the steps it
-  marks), parallel groups (Rule 1) if at least 2 steps are independent, and
-  the Decisions marked "default" (as Phase 3 questions);
+- ask what `small` skipped:
+  - Rule 6, then revisit the tiers of the steps it marks;
+  - parallel groups (Rule 1), if at least 2 steps are independent and
+    subagents run the steps; if Rule 7 was "not used" and subagents now run
+    steps, settle it too;
+  - the Decisions marked "default", as Phase 3 questions;
 - if the plan is already written, move it onto `plan-template.md`, adding
   the fields the small template lacks (Mode, Depends on, Human checkpoint).
 
@@ -230,7 +233,8 @@ one at a time, as above.
   (standard) or `${CLAUDE_SKILL_DIR}/templates/plan-template-small.md`
   (small) and fill every section. Delete the template's guidance comments.
 - Each step's **Instructions** must be a self-contained brief for an agent with
-  no context: exact paths, decisions that apply, what to hand back.
+  no context: exact paths (relative to the repository root), decisions that
+  apply, what to hand back.
 - Initialise the **Progress log** at the bottom: all steps `todo`, next step =
   Step 1. Keep the status `draft` until Phase 6 passes.
 
@@ -244,9 +248,10 @@ one at a time, as above.
      no orchestrate step or human checkpoint; Rule 3 commits after every
      step; a standard plan);
    - executability: every step has instructions, "done when" and validation
-     an agent can act on without this conversation, and a tier the mapping
-     defines (`strong` for orchestrate steps unless the user chose
-     otherwise); concrete model names appear only in the tier mapping, not
+     an agent can act on without this conversation, and — unless Rule 7 is
+     "not used" — a tier the mapping defines (`strong` for orchestrate
+     steps unless the user chose otherwise); concrete model names appear
+     only in the tier mapping, not
      in steps, Decisions or other rules;
    - doubts: nothing still decided "by assumption" that the user should own.
      Decisions marked "default" (small) are not findings unless they would

@@ -109,7 +109,8 @@ Any other wording about parallel steps (plans written before 1.1.0): run
 those steps sequentially and say so.
 
 When the next step belongs to a parallel group, run the group this way
-instead of § 3 points 1–4:
+instead of § 3 points 1–4: from point 1 if all its steps are `todo`, from
+point 5 if any is `in progress` or `blocked`.
 
 1. **Start.**
    - Check `git version` is 2.38 or later (`git merge-tree --write-tree`
@@ -119,9 +120,9 @@ instead of § 3 points 1–4:
      `.claude/worktrees/` to the file `git rev-parse --git-path
      info/exclude` prints, so worktrees are never committed as embedded
      repositories.
-   - `git status` must show nothing but the plan file. If it shows anything
-     else, stop and ask the user; don't commit, stash or discard it
-     yourself.
+   - `git status --porcelain --untracked-files=all` must list nothing but
+     the plan file. If it lists anything else, stop and ask the user; don't
+     commit, stash or discard it yourself.
    - Note the base, `git rev-parse HEAD`, in a Log line. Mark every step of
      the group `in progress`, and set **Next step** to the group.
 2. **Spawn** one subagent per step, all in the same message, each with
@@ -139,10 +140,10 @@ instead of § 3 points 1–4:
      prints `<base>` (a new worktree may start from the default branch);
    - run the plan's worktree setup command, if any;
    - touch only the step's **Files / areas**;
-   - when done, commit its work in the worktree, and report the commit
-     (`git rev-parse HEAD`), the branch (`git branch --show-current`, may
-     be empty) and the worktree path (`git rev-parse --show-toplevel`)
-     along with the usual report.
+   - when done, commit its work in the worktree as a **single** commit on
+     top of `<base>`, and report the commit (`git rev-parse HEAD`), the
+     branch (`git branch --show-current`, may be empty) and the worktree
+     path (`git rev-parse --show-toplevel`) along with the usual report.
 
    Record each step's commit, branch and path in its **Notes** as soon as
    it is reported.
@@ -153,15 +154,16 @@ instead of § 3 points 1–4:
       in the sequential flow (§ 3 point 3 failure handling, or stop and ask
       for an uncovered decision).
       **No work to bring back** — the worker reported it wasn't in its own
-      worktree, `<ref>` doesn't exist, `git merge-base --is-ancestor <base>
-      <ref>` fails (it didn't start from the base, so merging it would bring
-      unrelated commits), or `git rev-list --count <base>..<ref>` is 0: go
-      to point 3.4.
+      worktree, `<ref>` doesn't exist, or `git rev-parse <ref>~1` is not
+      `<base>` (no commit, more than one, or not started from the base —
+      merging it could bring unrelated commits): go to point 3.4.
    2. **Check** that it merges cleanly without touching the working tree:
       `git merge-tree --write-tree HEAD <ref>`. Exit code 0 = clean, 1 =
       conflict; any other code: stop and report it.
-   3. **Clean:** `git merge --squash <ref>`, then validate the step (§ 3
-      point 2) in the main working tree, handle failures (§ 3 point 3, now
+   3. **Clean:** `git merge --squash --ff <ref>` (`--ff` overrides a
+      `merge.ff=only` setting); if it fails, stop and report it — don't try
+      another merge command. Then validate the step (§ 3 point 2) in the
+      main working tree, handle failures (§ 3 point 3, now
       sequentially in the main working tree), and update the progress log
       and apply rules 3 and 5 (§ 3 point 4).
    4. **Conflict, or no work to bring back:** don't resolve it by guessing.
@@ -172,7 +174,9 @@ instead of § 3 points 1–4:
    path under `<main>/.claude/worktrees/` reported by a worker that was in
    its own worktree, never `<main>` itself: run `git worktree unlock <path>`
    if it is locked, `git worktree remove --force <path>`, then
-   `git branch -D <branch>` if a branch was reported.
+   `git branch -D <branch>` if a branch was reported. Skip a path that is
+   no longer a worktree (`git worktree list`). Then replace the worktree
+   details in the step's Notes with `worktree removed`.
 5. **Resume after an interruption.**
    - Changes left by an interrupted integration (a squash not yet
      committed) show up in the orient check: stop and ask, as it says.

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `blueprint`, `execute-plan`, `orchestrate`: model and effort as an execution rule ([#8](https://github.com/MattiaPispisa/agent-plugins/issues/8)). Each step has a tier (`light`, `balanced`, `strong`) and the plan maps tiers to a model and effort (default: sonnet/low, sonnet/medium, opus/medium). `execute-plan` and `orchestrate` spawn subagents with the step's tier; `orchestrate` keeps its own Opus/high for planning and verifying. Plans without the rule behave as before.
+
 ### Changed
 
 - `blueprint`: scales the procedure to the size of the task ([#6](https://github.com/MattiaPispisa/agent-plugins/issues/6)). A new Phase 2b sizes the task as `small` or `standard`, and the user can override it. For `small`: only the doubts that change the steps are asked, all execution rules are agreed in one question, the fresh review runs once, and the plan uses the lighter `plan-template-small.md`. Complex or delicate steps keep orchestrate and checkpoints even when the user forces `small`. For a trivial task, it suggests skipping the plan. `standard` is unchanged.

@@ -10,7 +10,7 @@ For a **small** task (Phase 2b of `SKILL.md`), the same rules and defaults
 apply, but they are proposed together in a single question and only the ones
 the user wants to change are settled one at a time. Rule 6 (complex or
 delicate steps) is asked only for such a step the user kept in a small plan
-by override (Phase 2b of `SKILL.md`). The fixed failure-handling rule (§ 8)
+by override (Phase 2b of `SKILL.md`). The fixed failure-handling rule (§ 9)
 always applies.
 
 ## Contents
@@ -22,7 +22,8 @@ always applies.
 5. Rule 4 — Final validation
 6. Rule 5 — Plan file in git
 7. Rule 6 — Complex or delicate steps → `/agentic-workflow:orchestrate`
-8. Fixed rule — Failure handling
+8. Rule 7 — Model tiers
+9. Fixed rule — Failure handling
 
 ## 1. Where to look for project-specific defaults
 
@@ -38,6 +39,7 @@ them):
 | available subagents (e.g. `agentic-workflow:explorer`, `agentic-workflow:worker`, `agentic-workflow:researcher` from this plugin) | who can do the work |
 | available skills and MCP servers (e.g. a browser MCP, `/code-review`) | extra validation tools worth proposing |
 | git state (branch, remote, protected branches) | whether commit / push / PR is possible |
+| `CLAUDE.md`, `.claude/settings.json`, the project's own agents (`.claude/agents/*.md`, `model:` / `effort:`), budget limits the user stated | preferred or available models, cost constraints (Rule 7) |
 
 ## 2. Rule 1 — Agent management
 
@@ -109,7 +111,50 @@ Propose the candidates to the user (one question; a multi-select list of steps
 is fine) and say for each why. For delicate steps, also offer a human
 checkpoint before or after the step.
 
-## 8. Fixed rule — Failure handling
+## 8. Rule 7 — Model tiers
+
+Steps never name a model. Each step has a **Tier** — `light`, `balanced` or
+`strong` — and the plan's execution rules map each tier to a concrete model
+and effort. Steps say what they need; when models change, only the mapping
+changes. The mapping is written in the plan, so the plan behaves the same
+even if these defaults change later.
+
+**Default mapping:**
+
+| Tier | Model | Effort | When |
+| --- | --- | --- | --- |
+| `light` | sonnet | low | mechanical edits: rename, docs, config, boilerplate |
+| `balanced` | sonnet | medium | normal implementation, exploration, research — **the default tier** |
+| `strong` | opus | medium | steps fully specified but hard to execute: tricky logic, many interacting files, likely debugging; steps run via `/agentic-workflow:orchestrate` (for the subagents it delegates to) |
+
+Why: a well-specified plan removes most decisions from a step, so most
+steps don't need the strongest model. A stronger model is worth it where
+execution itself is hard, not where it is merely long.
+
+How to apply:
+- Give every step a tier when you draft the steps: the "When" column above,
+  then `balanced` when unsure.
+- A step marked for `/agentic-workflow:orchestrate` (Rule 6) gets `strong`
+  unless the user chose otherwise. Rule 6 is settled after the first tiers
+  are drafted, so revisit the tiers once it is settled, and again when
+  re-sizing from small to standard.
+- If Rule 1 keeps all the work in the main session, tiers have no effect:
+  skip this rule and leave the Tier fields out.
+- Concrete model names appear only in this mapping — not in steps,
+  Decisions or other execution rules.
+- Use model names the runtime accepts for subagents (in Claude Code:
+  `haiku`, `sonnet`, `opus`), never versioned IDs. Adapt the mapping to the
+  models the user has and any budget they stated.
+- The tier applies to subagents only. A step the main session does itself
+  (Rule 1) runs on the session's model; `/agentic-workflow:orchestrate`
+  still plans and verifies on its own model and effort, and only its
+  delegated subagents follow the step's tier.
+
+Alternatives to offer when they fit: `light` on `haiku` for very mechanical
+work; everything on `balanced`; `strong` as the default for a codebase that
+is large or unfamiliar.
+
+## 9. Fixed rule — Failure handling
 
 Not asked, but always written in the plan (the user may edit it): if the same
 validation failure happens twice on a step, the executor stops, records the

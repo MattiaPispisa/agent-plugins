@@ -40,7 +40,7 @@
 
 <!-- Agreed with the user, one question at a time. Write exact commands. -->
 
-1. **Agent management:**
+1. **Agent management:** <!-- if parallel: "Parallel groups: [2, 3], [5, 6] — each step in its own worktree. Worktree setup: <command | none>" -->
 2. **Step validation:**
 3. **Next step:**
 4. **Final validation:**
@@ -88,7 +88,11 @@
 | 1 | todo | | |
 | 2 | todo | | |
 
-<!-- Status: todo | in progress | done | blocked | skipped -->
+<!-- Status: todo | in progress | done | blocked | skipped
+     Parallel group: all its steps are `in progress` together; the Log
+     records the base commit; Notes holds each step's worktree branch (or
+     commit) and path until it is integrated; "Next step" names the group
+     (e.g. "Steps 2, 3 — parallel group"). -->
 
 **Next step:** Step 1 — <title>
 

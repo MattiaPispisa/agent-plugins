@@ -3,6 +3,7 @@
 <!-- Guidance comments like this one are for the author: delete them all. -->
 
 - **Status:** draft <!-- draft | ready | in progress | blocked | done -->
+- **Size:** standard
 - **Created:** <YYYY-MM-DD>
 - **Plan file:** `<path of this file>`
 - **Execute with:** `/agentic-workflow:execute-plan <path of this file>`
@@ -39,7 +40,7 @@
 
 <!-- Agreed with the user, one question at a time. Write exact commands. -->
 
-1. **Agent management:**
+1. **Agent management:** <!-- if parallel: "Parallel groups: [2, 3], [5, 6] — each step in its own worktree. Worktree setup: <command | none>" -->
 2. **Step validation:**
 3. **Next step:**
 4. **Final validation:**
@@ -48,6 +49,16 @@
    step, stop, record the blocker in the progress log and report to the user.
    A decision this plan doesn't cover is also a reason to stop and ask; record
    the answer in Decisions.
+7. **Model tiers:** <!-- if rule 1 keeps all work in the main session, write "not used" and drop the table and the Tier fields -->
+   every step has a Tier; spawn its subagents with that
+   tier's model and effort. A step with no Tier uses `balanced`, or
+   `strong` if it runs via `/agentic-workflow:orchestrate`.
+
+   | Tier | Model | Effort |
+   | --- | --- | --- |
+   | light | sonnet | low |
+   | balanced | sonnet | medium |
+   | strong | opus | medium |
 
 ## 6. Steps
 
@@ -55,6 +66,7 @@
 
 - **Goal:**
 - **Mode:** subagent (`agentic-workflow:worker`) <!-- or: `/agentic-workflow:orchestrate` — why it is complex/delicate -->
+- **Tier:** balanced <!-- light | balanced | strong (strong for orchestrate steps) — see execution rule 7; omit if rule 1 keeps all work in the main session -->
 - **Depends on:** — <!-- step numbers -->
 - **Files / areas:**
 - **Instructions:** <!-- self-contained brief for an agent with no context -->
@@ -76,7 +88,11 @@
 | 1 | todo | | |
 | 2 | todo | | |
 
-<!-- Status: todo | in progress | done | blocked | skipped -->
+<!-- Status: todo | in progress | done | blocked | skipped
+     Parallel group: all its steps are `in progress` together; the Log
+     records the base commit; Notes holds each step's worktree commit,
+     branch and path until the worktree is cleaned up; "Next step" names the
+     group (e.g. "Steps 2, 3 — parallel group"). -->
 
 **Next step:** Step 1 — <title>
 

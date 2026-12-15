@@ -4,6 +4,19 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- `blueprint`, `execute-plan`, `orchestrate`: model and effort as an execution rule ([#8](https://github.com/MattiaPispisa/agent-plugins/issues/8)). Each step has a tier (`light`, `balanced`, `strong`) and the plan maps tiers to a model and effort (default: sonnet/low, sonnet/medium, opus/medium). `execute-plan` and `orchestrate` spawn subagents with the step's tier; `orchestrate` keeps its own Opus/high for planning and verifying. Plans without the rule behave as before.
+- `blueprint`, `execute-plan`: parallel steps in isolated worktrees ([#10](https://github.com/MattiaPispisa/agent-plugins/issues/10)). Rule 1 can record parallel groups of independent steps (no dependency, no overlapping files, no orchestrate or checkpoint), only in standard plans that commit after every step. `execute-plan` spawns one worktree-isolated subagent per step from the current commit, then checks, squash-merges, validates and commits each step in plan order; a conflict re-runs that step sequentially. Plans without groups behave as before; plans from 1.0.0 that allowed parallel steps in free text now run them sequentially, since only an explicit `Parallel groups: [...]` runs in parallel.
+
+### Changed
+
+- `blueprint`: scales the procedure to the size of the task ([#6](https://github.com/MattiaPispisa/agent-plugins/issues/6)). A new Phase 2b sizes the task as `small` or `standard`, and the user can override it. For `small`: only the doubts that change the steps are asked, all execution rules are agreed in one question, the fresh review runs once, and the plan uses the lighter `plan-template-small.md`. Complex or delicate steps keep their orchestrate and checkpoint options even when the user forces `small`. For a trivial task, it suggests skipping the plan. `standard` is unchanged.
+- `execute-plan`: steps without a Mode or Human checkpoint field (small plans) run as execution rule 1 says, with no checkpoint.
+- README: `/agentic-workflow:blueprint` is described as a list of what it offers.
+
 ## [1.0.0] - 2026-12-13
 
 ### Changed

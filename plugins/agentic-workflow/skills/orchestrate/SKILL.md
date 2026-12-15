@@ -26,8 +26,8 @@ whole task:
 - If the plan has a model-tiers execution rule, spawn every subagent with
   the `model` and `effort` that rule maps the step's **Tier** to (no Tier:
   `strong`). You keep your own model and effort for planning and
-  verifying. A plan with no model-tiers rule: pass neither, so the agents'
-  own defaults apply.
+  verifying. A plan with no model-tiers rule (or one marked "not used"):
+  pass neither, so the agents' own defaults apply.
 - If the step turns out to need a decision the plan doesn't cover, stop and
   report the fork instead of guessing.
 

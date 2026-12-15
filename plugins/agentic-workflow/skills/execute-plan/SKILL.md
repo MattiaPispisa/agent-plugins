@@ -49,18 +49,24 @@ For each step, from the next one onwards:
      from the step: goal, files, instructions, done-when, validation, the
      decisions that apply, and the path of the plan file for reference. Ask
      for a short report back: what changed, what was run, open issues.
-     Spawn it with the `model` and `effort` of the step's **Tier** as the
-     plan's model-tiers rule (rule 7) maps it; a step with no Tier uses
-     `balanced`. A plan with no model-tiers rule (written before it
-     existed): pass neither, so the agent's own defaults apply.
+     Spawn it on the step's tier (see **Tier** below).
    - Mode `/agentic-workflow:orchestrate`: invoke the
      `agentic-workflow:orchestrate` skill with the plan path and the step
      number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn
      subagents, so this runs in the main session.
-   - No **Mode** field (small plans): run the step as rule 1 says, using the
-     step's Tier as above for any subagent it spawns. A missing
-     **Human checkpoint** field means no checkpoint.
+   - No **Mode** field (small plans): run the step as rule 1 says, on the
+     step's tier for any subagent it spawns. A missing **Human checkpoint**
+     field means no checkpoint.
    - Independent steps may run in parallel only if the rules allow it.
+
+   **Tier** (rule 7, model tiers): every subagent you spawn for a step —
+   including one sent to fix a failed validation — gets the `model` and
+   `effort` that the plan's model-tiers rule maps the step's **Tier** to. A
+   step with no Tier uses `balanced`, or `strong` if its Mode is
+   `/agentic-workflow:orchestrate`. A plan with no model-tiers rule (written
+   before it existed, or marked "not used"): pass neither, so the agents'
+   own defaults apply. Work
+   the main session does itself runs on the session's model.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's
    "all tests pass" is a claim to verify, not evidence. If the step ran via
@@ -69,10 +75,12 @@ For each step, from the next one onwards:
    the step has an `after` **human checkpoint**, stop after validation and
    wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to
-   fix, on the same tier as the step. If the same failure happens twice — including when `worker` already
-   stopped after hitting the same error twice internally — follow rule 6
-   failure handling: stop, mark the step `blocked` in the progress log with
-   what was tried, and report to the user.
+   fix, with the same `model` and `effort` as the step's subagent (none if
+   the plan has no model-tiers rule). If the same failure happens twice —
+   including when `worker` already stopped after hitting the same error
+   twice internally — follow rule 6 failure handling: stop, mark the step
+   `blocked` in the progress log with what was tried, and report to the
+   user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
    status, `Commit / ref`, notes worth keeping (decisions made inside the
    reversible margin, caveats), the **Next step** line, and a dated line in

@@ -45,7 +45,8 @@
    step, stop, record the blocker in the progress log and report to the user.
    A decision this plan doesn't cover is also a reason to stop and ask; record
    the answer in Decisions.
-7. **Model tiers:** every step has a Tier; spawn its subagents with that
+7. **Model tiers:** <!-- if rule 1 keeps all work in the main session, write "not used" and drop the table and the Tier fields -->
+   every step has a Tier; spawn its subagents with that
    tier's model and effort. A step with no Tier uses `balanced`, or
    `strong` if it runs via `/agentic-workflow:orchestrate`.
 
@@ -66,7 +67,7 @@ Steps run in order, one at a time.
 ### Step 1 — <title>
 
 - **Goal:**
-- **Tier:** balanced <!-- light | balanced | strong — see execution rule 7 -->
+- **Tier:** balanced <!-- light | balanced | strong (strong for orchestrate steps) — see execution rule 7; omit if rule 1 keeps all work in the main session -->
 - **Files / areas:**
 - **Instructions:** <!-- self-contained brief for an agent with no context -->
 - **Done when:**

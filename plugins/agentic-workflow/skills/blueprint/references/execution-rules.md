@@ -134,6 +134,14 @@ execution itself is hard, not where it is merely long.
 How to apply:
 - Give every step a tier when you draft the steps: the "When" column above,
   then `balanced` when unsure.
+- A step marked for `/agentic-workflow:orchestrate` (Rule 6) gets `strong`
+  unless the user chose otherwise. Rule 6 is settled after the first tiers
+  are drafted, so revisit the tiers once it is settled, and again when
+  re-sizing from small to standard.
+- If Rule 1 keeps all the work in the main session, tiers have no effect:
+  skip this rule and leave the Tier fields out.
+- Concrete model names appear only in this mapping — not in steps,
+  Decisions or other execution rules.
 - Use model names the runtime accepts for subagents (in Claude Code:
   `haiku`, `sonnet`, `opus`), never versioned IDs. Adapt the mapping to the
   models the user has and any budget they stated.

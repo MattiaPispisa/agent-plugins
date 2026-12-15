@@ -192,7 +192,9 @@ the rules to settle, the defaults, and where to look in the project for better
 defaults. In short:
 
 1. **Agent management** — default: the main session doesn't do the work; for
-   each step it spawns a subagent, then validates and moves on.
+   each step it spawns a subagent, then validates and moves on. When at
+   least 2 steps are independent, offer running them as parallel groups in
+   isolated worktrees, under the conditions in `execution-rules.md`.
 2. **Step validation** — default: automated tests written for the step.
 3. **Next step** — default: a commit.
 4. **Final validation** — default: same as step validation, on the whole result.
@@ -236,7 +238,10 @@ one at a time, as above.
 1. **Self review.** Re-read the whole file against the goal and check:
    - coverage: doing all the steps achieves the goal and nothing out of scope;
    - coherence: no contradictions between Decisions, Execution rules and
-     Steps; dependencies run in a valid order;
+     Steps; dependencies run in a valid order; every step in a parallel
+     group is independent of the others in it (no **Depends on** between
+     them, no overlapping **Files / areas**, no orchestrate step or human
+     checkpoint);
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation, and a tier the mapping
      defines (`strong` for orchestrate steps unless the user chose

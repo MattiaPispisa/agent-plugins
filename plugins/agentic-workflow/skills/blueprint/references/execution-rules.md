@@ -51,9 +51,39 @@ validates the work (Rule 2) and moves to the next step (Rule 3).
 Why: the main session's context stays small and focused on review over many
 steps, and every step gets an independent check instead of a self-report.
 
-Alternatives to offer when they fit: run independent steps in parallel; let
-the main session do trivial steps itself; work entirely in the main session
-(small plans).
+Alternatives to offer when they fit: run independent steps in parallel (see
+below); let the main session do trivial steps itself; work entirely in the
+main session (small plans).
+
+### Parallel steps in isolated worktrees
+
+Parallel workers sharing one working tree overwrite each other's files and
+break each other's test runs. So steps run in parallel only in **groups**,
+each step in its own git worktree, and the executor brings the results back
+one by one.
+
+Propose it only when all of these hold; otherwise don't offer it:
+- at least 2 steps are **independent**: neither depends on the other
+  (**Depends on**) and their **Files / areas** don't overlap;
+- none of them runs via `/agentic-workflow:orchestrate` (it runs in the main
+  session) or has a human checkpoint;
+- the project is a git repository with at least one commit;
+- Rule 3 commits after every step: a worktree only contains committed work,
+  so everything a group builds on must be committed before it starts;
+- the plan is **standard**: small plans stay sequential.
+
+Worktrees contain tracked files only: dependencies, `.env` and build output
+are missing. If the workers need them to run their own checks, record a
+**worktree setup** command (e.g. `npm ci`) for the brief, or suggest listing
+those files in a `.worktreeinclude` at the repo root (gitignore syntax;
+Claude Code copies matching ignored files into new worktrees). The main
+session validates each step after bringing it back (Rule 2), in the main
+working tree, so validation itself needs nothing extra.
+
+Record the groups explicitly in Rule 1, in plan order, e.g.
+"Parallel groups: [2, 3, 4]. Worktree setup: `npm ci`." — the executor must
+not work out groups on its own. Steps not in a group run sequentially, as
+usual. Parallel groups save time, not tokens.
 
 ## 3. Rule 2 — Step validation ("validate the work")
 

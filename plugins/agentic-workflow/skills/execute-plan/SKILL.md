@@ -28,12 +28,13 @@ user — knows exactly which step is done and which comes next.
    `/agentic-workflow:blueprint`.
 3. From the **Progress log**, find the next step (first one not `done` or
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
-   log before going on.
+   log before going on. A parallel group left `in progress` resumes as
+   *Parallel groups* step 5 describes.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
    unexpected changes (the plan file itself being new or modified is
-   expected). If they disagree, stop and ask the user — don't guess which one
-   is right.
+   expected, and so are worktrees under `.claude/worktrees/`). If they
+   disagree, stop and ask the user — don't guess which one is right.
 5. Set the status to `in progress` if it isn't already.
 
 ## 3. Run each step
@@ -57,7 +58,8 @@ For each step, from the next one onwards:
    - No **Mode** field (small plans): run the step as rule 1 says, on the
      step's tier for any subagent it spawns. A missing **Human checkpoint**
      field means no checkpoint.
-   - Independent steps may run in parallel only if the rules allow it.
+   - Steps in a parallel group (rule 1): run the group as *Parallel groups*
+     below describes. Never run steps in parallel otherwise.
 
    **Tier** (rule 7, model tiers): every subagent you spawn for a step —
    including one sent to fix a failed validation — gets the `model` and
@@ -97,6 +99,47 @@ If you hit a decision the plan doesn't cover, stop and ask the user; record
 the answer in **Decisions** before continuing. If the plan turns out to be
 wrong (a step is impossible or contradicts the code), don't silently rewrite
 it: explain, propose the amendment, and apply it only once the user agrees.
+
+### Parallel groups
+
+When the next step is the first of a parallel group listed in rule 1, run
+the whole group this way instead of steps 1–4 above:
+
+1. **Start.** Make sure everything before the group is committed: `git
+   status` shows nothing but the plan file and worktrees. Note the base,
+   `git rev-parse HEAD`. Mark every step of the group `in progress`, and set
+   **Next step** to the group.
+2. **Spawn** one subagent per step, all in the same message, each with
+   `isolation: "worktree"` and the step's tier. Besides the usual brief, tell
+   it to:
+   - first run `git reset --hard <base>` in its worktree and check that
+     `git rev-parse HEAD` prints `<base>` (a new worktree may start from the
+     default branch instead);
+   - run the plan's worktree setup command, if any;
+   - touch only the step's **Files / areas**;
+   - when done, commit its work in the worktree on its own branch, and
+     report the branch name (`git branch --show-current`) and the worktree
+     path (`pwd`) along with the usual report.
+
+   Record each branch in that step's **Notes** as soon as it is reported.
+3. **Integrate one step at a time, in plan order**, once all have reported:
+   1. Check that it merges cleanly without touching the working tree:
+      `git merge-tree --write-tree HEAD <branch>` (exit code 0 = clean).
+   2. Clean: `git merge --squash <branch>`, then validate the step (rule 2)
+      in the main working tree, handle failures (step 3 above, now
+      sequentially in the main working tree), and update the progress log
+      and apply rules 3 and 5 (step 4 above).
+   3. Conflict, or no commit on the branch: don't resolve it by guessing.
+      Run that step again sequentially, on top of what is already
+      integrated, with steps 1–4 above. If it fails the same way again,
+      follow rule 6 failure handling.
+4. **Clean up** each worktree once its step is committed or re-run:
+   `git worktree remove --force <path>` (run `git worktree unlock <path>`
+   first if it is locked) and `git branch -D <branch>`.
+5. **Resume after an interruption.** For each step of the group still
+   `in progress`: if the branch recorded in Notes still exists and has the
+   worker's commit, integrate it (point 3); otherwise run the step again
+   sequentially. Steps already `done` stay done.
 
 ## 4. Finish
 

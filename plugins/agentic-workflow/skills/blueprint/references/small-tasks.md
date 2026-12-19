@@ -2,8 +2,9 @@
 
 Read by blueprint `SKILL.md` Phase 2b when the task is sized small or the
 size changes; it overrides `SKILL.md` Phases 3–7 where it says so.
-Paths in this file are relative to the blueprint skill folder (the
-`${CLAUDE_SKILL_DIR}` of `SKILL.md`).
+Paths in this file are relative to the blueprint skill folder (`SKILL_DIR`
+in `SKILL.md`); expand them to absolute paths when you pass them to a
+subagent or write them in a plan.
 
 ## 1. Override
 
@@ -24,9 +25,10 @@ When switching to `standard`:
   the single `SKILL.md` Phase 4 question (§ 4);
 - ask what `small` skipped:
   - Rule 6, then revisit the tiers of the steps it marks;
-  - parallel groups (Rule 1), if at least 2 steps are independent and
-    subagents run the steps; if Rule 7 was "not used" and subagents now run
-    steps, settle it too;
+  - parallel groups (Rule 1): read `references/parallel-steps.md` now,
+    then offer them if at least 2 independent steps would run in
+    subagents; if Rule 7 was "not used" and subagents now run steps, settle
+    it too;
   - the Decisions marked "default", as `SKILL.md` Phase 3 questions;
 - if the plan is already written, move it onto `templates/plan-template.md`,
   adding the fields the small template lacks (Mode, Depends on, Human
@@ -43,8 +45,10 @@ user can see and change them at hand-off.
 
 Agree all the rules in **one** question instead of one per rule.
 Still look for project-specific defaults as `references/execution-rules.md`
-§ 1 describes — the project defaults file first: its values are the
-proposed set, and the question says which come from the file — then show
+§ 1 describes — the project defaults file first (when
+`.claude/agentic-workflow.md` exists, read `references/project-defaults.md`
+now): its values are the proposed set, and the question says which come
+from the file — then show
 the full proposed set in the question (agent
 management, step validation with exact commands, next step, final
 validation, plan file in git, and model tiers with each step's tier unless

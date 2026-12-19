@@ -56,9 +56,10 @@ delicate steps, Model tiers) plus optional Notes. An absent or empty section
 means the rule is not defined there; a section holding only HTML comments
 (e.g. the template's examples) counts as empty. Notes are context for
 proposing values (e.g. preferences, constraints), not a rule: they are not
-copied into the plan as a rule. Only blueprint reads the file;
-`execute-plan` and `orchestrate` never do, so every value goes into the plan
-as an explicit value — the plan never points to the file.
+copied into the plan as a rule. Only `/agentic-workflow:blueprint` reads
+the file; `/agentic-workflow:execute-plan` and `/agentic-workflow:orchestrate`
+never do, so every value goes into the plan as an explicit value — the plan
+never points to the file.
 
 The file has priority, but if a command or value in it no longer matches
 the project (e.g. a script missing from `package.json`, a CI command that

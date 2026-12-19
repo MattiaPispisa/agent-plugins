@@ -90,10 +90,10 @@ the primary source. This is where you catch a subagent that reported
 success incorrectly. If test-first (red-green) was asked, check the red
 output in the report (it fails for the expected reason: the behaviour
 or symbol under test is missing, not a typo or a broken test setup), that
-the test exists, and that it now passes. If the report lacks red, don't
-ask for it in the same tree (the implementation is there): reproduce it in
-a temporary worktree of the pre-step state outside the repository, or
-report the gap.
+the test exists, and that it now passes. If a report lacks red evidence,
+don't ask for it in the same tree (the implementation is there): stop and
+report it to whoever invoked this skill (the user, or
+`/agentic-workflow:execute-plan` for a plan step).
 
 For delicate results (irreversible or risky) or when the task asks for it,
 also run the adversarial verification (Use C of the reference above). It

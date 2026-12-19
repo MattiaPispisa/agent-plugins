@@ -98,8 +98,8 @@ merge.
   to refute the result and report in the Finding schema; merge per the
   Merge rules. In orchestrate a finding with `needs user: yes` is not a
   blueprint question: stop and report the fork to whoever invoked
-  orchestrate (the user, or `execute-plan` for a plan step). It adds to
-  the main session's own verification in orchestrate § 4, never replaces
-  it.
+  `/agentic-workflow:orchestrate` (the user, or
+  `/agentic-workflow:execute-plan` for a plan step). It adds to the main
+  session's own verification in orchestrate § 4, never replaces it.
 - On a plan step whose plan has a model-tiers rule, all these agents get
   the `model` and `effort` of the step's tier; otherwise pass neither.

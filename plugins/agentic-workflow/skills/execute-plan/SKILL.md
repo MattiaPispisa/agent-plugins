@@ -80,30 +80,25 @@ For each step, from the next one onwards:
    session's model.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's "all
-   tests pass" is a claim to verify, not evidence. If rule 2 asks for test-first
-   (red-green) for this step, a report without the "red" evidence is a
-   validation failure (point 3). Check that the red output fails for the
-   expected reason (the behaviour or symbol under test is missing, not a
+   tests pass" is a claim to verify, not evidence. If rule 2 asks for
+   test-first (red-green) for this step, check that the red output fails for
+   the expected reason (the behaviour or symbol under test is missing, not a
    typo or a broken test setup), that the test exists and that it now passes.
+   A missing red evidence can't be reconstructed reliably once the
+   implementation exists: don't send it to a fix subagent or retry; stop,
+   record it in the progress log as for other stops, and ask the user (e.g.
+   accept the step without red evidence, or redo it test-first).
    If the step ran via `/agentic-workflow:orchestrate` in this session, its
    verification already covers what it ran (its § 4 check of the red evidence
-   counts; don't ask for it again in its report) — only run remaining rule 2
-   checks it did not cover. If the step has an `after` **human checkpoint**, stop after
-   validation and wait for the user's go-ahead before committing or moving on.
+   counts; don't ask for it again in its report; if it reports the red
+   evidence missing, stop and ask as above) — only run remaining rule 2
+   checks it did not cover. If the step has an `after` **human checkpoint**,
+   stop after validation and wait for the user's go-ahead before committing
+   or moving on.
 3. **If validation fails**, send the failure details back to a subagent to fix,
    with the same `model` and `effort` as the step's subagent (none if the plan
-   has no model-tiers rule). For missing red evidence, tell it to reproduce
-   red on the pre-step state without touching the working tree: in
-   `git worktree add --detach <tmp dir> HEAD` (`<tmp dir>` outside the
-   repository, e.g. a system temp dir; pre-step if earlier steps are
-   committed), prepared like the test environment (worktree setup or
-   install command, plus git-ignored files the tests need, e.g. `.env`),
-   copy in the step's test files and the fixtures/helpers
-   they need, show it fails for the expected reason, then
-   `git worktree remove --force <tmp dir>`; green is the normal suite in the
-   working tree. If that can't give a meaningful red run (e.g. earlier steps
-   uncommitted, setup impossible), stop and ask the user instead of
-   retrying. If the same failure happens twice — including
+   has no model-tiers rule; missing red evidence is handled in point 2, not
+   here). If the same failure happens twice — including
    when `worker` already stopped after hitting the same error twice
    internally — follow rule 6 failure handling: stop, mark the step
    `blocked` in the progress log with what was tried, and report to the user.

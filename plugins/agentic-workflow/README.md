@@ -23,7 +23,7 @@ plan in .claude/plans/<slug>.md
   - **One question at a time**, recommended option first, with the option to discuss a doubt in chat.
   - **Customisable workflow**: agrees the execution rules with you, starting from the project's defaults. The rules cover who does the work (including independent steps run in parallel, each in its own git worktree), how each step is validated (optionally test-first, red-green: a failing test first, then the change), what happens between steps (commit, push, PR, stop for review), the final validation, and whether the plan is versioned.
   - **`/agentic-workflow:orchestrate` for complex or delicate steps**, with optional human checkpoints.
-  - **Project defaults**: when agreeing the execution rules, `blueprint` starts from `.claude/agentic-workflow.md` (it takes priority over the other sources of defaults), adapts it to the task and confirms it in one question. Once the plan is ready it offers to save or update the file. Example (template: [project-defaults-template.md](skills/blueprint/templates/project-defaults-template.md)):
+  - **Project defaults**: when agreeing the execution rules, `/agentic-workflow:blueprint` starts from `.claude/agentic-workflow.md` (it takes priority over the other sources of defaults), adapts it to the task and confirms it in one question. Once the plan is ready it offers to save or update the file. Example (template: [project-defaults-template.md](skills/blueprint/templates/project-defaults-template.md)):
 
     ```markdown
     ## Step validation

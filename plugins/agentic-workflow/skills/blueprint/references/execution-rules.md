@@ -10,8 +10,8 @@ For a **small** task (Phase 2b of `SKILL.md`), the same rules and defaults
 apply, but they are proposed together in a single question and only the ones
 the user wants to change are settled one at a time. Rule 6 (complex or
 delicate steps) is asked only for such a step the user kept in a small plan
-by override (Phase 2b of `SKILL.md`). The fixed failure-handling rule (§ 9)
-always applies.
+by override (`small-tasks.md` § 1 Override). The fixed failure-handling
+rule (§ 9) always applies.
 
 ## Contents
 

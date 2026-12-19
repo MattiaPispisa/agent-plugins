@@ -4,8 +4,8 @@
     "agentic-workflow": {
       "always_on": 510,
       "on_invoke": {
-        "blueprint": 4070,
-        "execute-plan": 3190,
+        "blueprint": 3410,
+        "execute-plan": 1870,
         "orchestrate": 1080,
         "explorer": 390,
         "researcher": 290,

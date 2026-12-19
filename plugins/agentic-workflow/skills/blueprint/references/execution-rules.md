@@ -106,8 +106,10 @@ differences and never erase or empty the file's sections. Ask the update
 question only if a project-level value really differs, or the plan settled
 a rule the file lacks; it covers just those rules. Change those sections,
 adding the missing ones when the user agrees, and keep the rest of the
-file as it is. Blueprint writes the file but doesn't commit it: say so at
-hand-off so the user can commit it. If `.claude/` (or the file) is
+file as it is. Blueprint writes the file but doesn't commit it: at
+hand-off, tell the user to commit it (or remove it) before running
+`/agentic-workflow:execute-plan`, whose clean-tree checks would otherwise
+stop on it. If `.claude/` (or the file) is
 git-ignored in the project, say that too at hand-off: the file then won't
 be shared.
 

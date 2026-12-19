@@ -11,15 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Project defaults file `.claude/agentic-workflow.md`: when agreeing the execution rules, `blueprint` starts from it (it takes priority over the other sources of defaults), adapts it to the task and confirms it in one question, then offers to save or update it once the plan is ready. Template: `skills/blueprint/templates/project-defaults-template.md`.
 - Parallel review in `blueprint`: Phase 6 of a standard plan uses 3 parallel reviewers (executability, risks, coverage); small plans keep the single reviewer. Phase 2 can explore independent areas in parallel. Shared reference: `references/parallel-review.md`.
 - `orchestrate`: parallel delegation (from 5 homogeneous subtasks) and adversarial verification for delicate results.
-- Test-first (red-green) option of step validation in `worker`, `execute-plan`, `orchestrate` and `blueprint` (which offers and recommends it when agreeing step validation).
+- Test-first (red-green) option of step validation in `agentic-workflow:worker`, `execute-plan`, `orchestrate` and `blueprint` (which offers and recommends it when agreeing step validation).
 - `scripts/check-all.sh` runs every local check, and the token budget check runs in CI.
 - Repository `CLAUDE.md` (house rules) and `CONTEXT.md` (domain terms).
 
 ### Changed
 
-- Progressive disclosure: `execute-plan`'s parallel groups and `blueprint`'s small-task and re-sizing rules moved to `references/`. On-invoke cost at the end of that refactor: `execute-plan` ~2.9k -> ~1.7k tokens, `blueprint` ~3.7k -> ~3.1k (clean config, CLI 2.1.319). Later features added some back; final measurements: always-on 459, `blueprint` 3400, `execute-plan` 1900, `orchestrate` 1300, `explorer` 370, `researcher` 260, `worker` 570.
-- `explorer` uses an output schema given in the brief.
-- `worker` follows a brief that limits verification.
+- Progressive disclosure: `execute-plan`'s parallel groups and `blueprint`'s small-task and re-sizing rules moved to `references/`. On-invoke cost at the end of that refactor: `execute-plan` ~2.9k -> ~1.7k tokens, `blueprint` ~3.7k -> ~3.1k (clean config, CLI 2.1.319). Later features added some back; final measurements: always-on 459, `blueprint` 3400, `execute-plan` 1900, `orchestrate` 1300, `agentic-workflow:explorer` 370, `agentic-workflow:researcher` 260, `agentic-workflow:worker` 570.
+- `agentic-workflow:explorer` uses an output schema given in the brief.
+- `agentic-workflow:worker` follows a brief that limits verification.
 - The frontmatter check moved to `scripts/`, and CI pins the Claude Code CLI to the version recorded in `scripts/token-budget.json`.
 
 Plans written with 1.1.0 keep working.

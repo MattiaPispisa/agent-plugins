@@ -256,9 +256,10 @@ so — the goal itself may need splitting.
 ### Save the project defaults
 
 Once the plan is `ready` (both sizes), ask one question. No
-`.claude/agentic-workflow.md`: save the agreed rules there (save / not now
-/ "discuss")? It exists and the plan's rules differ: update it, or keep
-them for this plan only (Recommended: deviations depend on the task)? Write
+`.claude/agentic-workflow.md`: save the agreed rules there (save
+(Recommended) / not now / "discuss")? It exists and the plan's rules
+differ: update it, or keep them for this plan only (Recommended: deviations
+depend on the task)? Write
 per the save rules of `execution-rules.md` § 1, from
 `${CLAUDE_SKILL_DIR}/templates/project-defaults-template.md`.
 
@@ -267,7 +268,8 @@ per the save rules of `execution-rules.md` § 1, from
 Report briefly: the plan path, the size, the steps in one line each with
 their tier (marking those that run via `/agentic-workflow:orchestrate`), the
 execution rules agreed, the decisions taken as defaults (small), whether
-the project defaults were saved (not committed), and how to start:
+the project defaults were saved (commit them before executing), and how to
+start:
 
 ```
 /agentic-workflow:execute-plan <plan path>

@@ -90,13 +90,14 @@ For each step, from the next one onwards:
    validation and wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to fix,
    with the same `model` and `effort` as the step's subagent (none if the plan
-   has no model-tiers rule). For missing red evidence, tell it to stash
-   the step's non-test changes (`git stash push -- <non-test files>`), run the
-   test to show it fails for the expected reason, then `git stash pop` and
-   show it passes. If the same failure happens twice — including when `worker` already
-   stopped after hitting the same error twice internally — follow rule 6 failure
-   handling: stop, mark the step `blocked` in the progress log with what was
-   tried, and report to the user.
+   has no model-tiers rule). For missing red evidence, tell it to run the
+   test in `git worktree add --detach <tmp dir> HEAD` with only the step's
+   new or changed test files copied in, show it fails for the expected
+   reason, then `git worktree remove --force <tmp dir>`; green is the normal
+   suite in the working tree. If the same failure happens twice — including
+   when `worker` already stopped after hitting the same error twice
+   internally — follow rule 6 failure handling: stop, mark the step
+   `blocked` in the progress log with what was tried, and report to the user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
    status, `Commit / ref`, notes worth keeping (decisions made inside the
    reversible margin, caveats), the **Next step** line, and a dated line in

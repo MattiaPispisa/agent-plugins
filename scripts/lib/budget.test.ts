@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareBudgets } from "./budget.ts";
+import { compareBudgets, validateBudget } from "./budget.ts";
 
 test("compareBudgets reports ok, over, no budget and stale budget", () => {
   const { rows, failed } = compareBudgets(
@@ -27,4 +27,29 @@ test("compareBudgets passes when all match", () => {
 test("compareBudgets treats missing budget map as empty", () => {
   const { failed } = compareBudgets("p", { "a.md": 1 }, undefined);
   assert.equal(failed, true);
+});
+
+test("validateBudget accepts a valid file", () => {
+  const raw = {
+    claude_version: "1.0.0",
+    plugins: { p: { always_on: 10, on_invoke: { s: 20 }, files: { "a.md": 30 } } },
+  };
+  assert.deepEqual(validateBudget(raw), raw);
+});
+
+test("validateBudget rejects invalid files", () => {
+  const cases: [unknown, RegExp][] = [
+    [[], /must be a JSON object/],
+    [null, /must be a JSON object/],
+    [{ plugins: [] }, /'plugins' must be an object/],
+    [{ plugins: { p: 1 } }, /plugins\.p must be an object/],
+    [{ plugins: { p: { always_on: "10" } } }, /plugins\.p\.always_on must be a number/],
+    [{ plugins: { p: { on_invoke: [] } } }, /plugins\.p\.on_invoke must be an object/],
+    [{ plugins: { p: { on_invoke: { s: "x" } } } }, /plugins\.p\.on_invoke\.s must be a number/],
+    [{ plugins: { p: { files: "x" } } }, /plugins\.p\.files must be an object/],
+    [{ plugins: { p: { files: { "a.md": null } } } }, /plugins\.p\.files\.a\.md must be a number/],
+  ];
+  for (const [raw, re] of cases) {
+    assert.throws(() => validateBudget(raw), re);
+  }
 });

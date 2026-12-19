@@ -18,8 +18,9 @@ the reading skill's own SKILL.md.
 step (as rule 2 words it), every subagent brief for it, whatever the Mode,
 says so and asks for the red output and then the green one in the report. A
 step you do yourself (rule 1) you work red-green too, keeping both outputs as
-the evidence for validation. Fix subagents of point 3 don't get the
-test-first request: the red evidence was already checked in point 2.
+the evidence for validation. Fix subagents of point 3 get the cited rule
+text but are told its test-first part doesn't apply to the fix: the red
+evidence was already checked in point 2.
 
 **Validation** (`SKILL.md` § 3 point 2). Check that the red output fails for
 the expected reason (see Common), that the test exists and that it now

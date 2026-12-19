@@ -258,14 +258,14 @@ so — the goal itself may need splitting.
 
 ### Save the project defaults
 
-Once the plan is `ready` (both sizes), first read
-`SKILL_DIR/references/project-defaults.md` if you haven't yet: its save
-rules apply whether the file exists or not. Then ask one question. No
+Once the plan is `ready` (both sizes), ask one question. No
 `.claude/agentic-workflow.md`: save the agreed rules there (save
-(Recommended) / not now / "discuss")? It exists and the plan's rules
-differ from it or settle rules it lacks (per that reference): update it, or
-keep them for this plan only (Recommended: deviations depend on the task)?
-Write per its save rules, from
+(Recommended) / not now / "discuss")? Read
+`SKILL_DIR/references/project-defaults.md` only before writing. It exists:
+read that reference first; if the plan's rules differ from the file or
+settle rules it lacks (per the reference), ask: update it, or keep them for
+this plan only (Recommended: deviations depend on the task)? Either way,
+write per its save rules, from
 `SKILL_DIR/templates/project-defaults-template.md`.
 
 ## Phase 7 — Hand off

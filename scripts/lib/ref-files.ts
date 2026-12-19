@@ -13,9 +13,9 @@ export function listMeasuredFiles(pluginDir: string): string[] {
   return [...out].sort();
 }
 
-/** `.md` files in a `references/` or `templates/` folder at any depth that the measured patterns miss, sorted. */
-export function listUnmeasuredFiles(pluginDir: string): string[] {
-  const measured = new Set(listMeasuredFiles(pluginDir));
+/** `.md` files in a `references/` or `templates/` folder at any depth not in `measured` (from `listMeasuredFiles`), sorted. */
+export function listUnmeasuredFiles(pluginDir: string, measuredFiles: string[]): string[] {
+  const measured = new Set(measuredFiles);
   const out = new Set<string>();
   for (const p of ["**/references/**/*.md", "**/templates/**/*.md"]) {
     for (const f of globSync(p, { cwd: pluginDir })) {

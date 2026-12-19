@@ -103,9 +103,10 @@ For each step, from the next one onwards:
 3. **If validation fails**, send the failure details back to a subagent to
    fix, with the same `model` and `effort` as the step's subagent (none if
    the plan has no model-tiers rule; missing red evidence is handled in
-   point 2, not here) and the same brief as point 1 (cited Refs in full, plan
-   path with the same rule), without the test-first request: the red
-   evidence was already checked in point 2. For a step that ran via
+   point 2, not here) and the same brief as point 1 (cited Refs and rule
+   text in full, plan path with the same rule), stating that any test-first
+   wording in it doesn't apply to this fix: the red evidence was already
+   checked in point 2. For a step that ran via
    orchestrate, build the brief from the step as for Mode `subagent`
    (point 1's brief contents). If the same failure happens twice, including
    when `worker` already stopped after hitting the same error twice

@@ -32,21 +32,21 @@ Token cost (clean config, CLI 2.1.319, measured by `scripts/check-token-budget.t
 | `agentic-workflow:worker` | ~570 | 570 |
 | `blueprint/references/execution-rules.md` | ~3.9k | 2.6k |
 | `blueprint/references/small-tasks.md` | ~960 | 1.1k |
-| `references/parallel-review.md` | ~1.2k | 1.5k |
+| `references/parallel-review.md` | ~1.2k | 1.6k |
 | `execute-plan/references/parallel-groups.md` | ~1.3k | 1.3k |
 | `blueprint/templates/plan-template.md` | ~860 | 1.0k |
 | `blueprint/templates/plan-template-small.md` | ~710 | 850 |
 | `blueprint/templates/project-defaults-template.md` | ~450 | 450 |
-| New: `references/test-first.md` | - | 570 |
+| New: `references/test-first.md` | - | 580 |
 | New: `blueprint/references/discussion.md`, `project-defaults.md`, `parallel-steps.md` | - | 280, 1.1k, 700 |
 | New: `execute-plan/references/orchestrate-steps.md`, `orchestrate/references/plan-step.md` | - | 200, 460 |
-| Standard blueprint run (SKILL + execution-rules + project-defaults + plan-template + parallel-review; in 1.2.0 the project-defaults rules were inside `execution-rules.md`) | ~9.5k | ~9.7k (3.5k + 2.6k + 1.1k + 1.0k + 1.5k) |
+| Standard blueprint run (SKILL + execution-rules + project-defaults + plan-template + parallel-review; in 1.2.0 the project-defaults rules were inside `execution-rules.md`) | ~9.5k | ~9.8k (3.5k + 2.6k + 1.1k + 1.0k + 1.6k) |
 
 The raw total did not drop: the Refs and delta-review rules added to the templates and `parallel-review.md` offset the split. `discussion.md` and `parallel-steps.md` load only when needed.
 
 `plugin details` measures raw text, so it does not see the runtime savings. Analysis: fewer expanded paths (each ~25-30 tokens; `blueprint` 15 -> 2, `execute-plan` 3 -> 2, `orchestrate` 1 -> 2, since each `Paths:` line expands both variables once), one copy of the user request instead of 3 in `blueprint`, a single reviewer instead of three from round 2 of the fresh review, and plans that cite Decisions and Key facts by ID. Execution: workers no longer read the whole plan.
 
-Indicative targets: `execution-rules.md` (<= ~2.6k) and `orchestrate` (<= ~1.1k) were met; `blueprint` SKILL.md (3.5k vs ~3.2k) and `execute-plan` (2.1k vs ~1.6k) were not, and no content was removed to force them. On-demand files add their cost when loaded: e.g. `orchestrate` on a plan step also reads `plan-step.md` (~460) and, with test-first, `test-first.md` (~570); `execute-plan` reads `test-first.md`/`orchestrate-steps.md` only when the plan uses them.
+Indicative targets: `execution-rules.md` (<= ~2.6k) and `orchestrate` (<= ~1.1k) were met; `blueprint` SKILL.md (3.5k vs ~3.2k) and `execute-plan` (2.1k vs ~1.6k) were not, and no content was removed to force them. On-demand files add their cost when loaded: e.g. `orchestrate` on a plan step also reads `plan-step.md` (~460) and, with test-first, `test-first.md` (~580); `execute-plan` reads `test-first.md`/`orchestrate-steps.md` only when the plan uses them.
 
 Plans written with 1.2.0 keep working (no Refs: the previous behaviour).
 

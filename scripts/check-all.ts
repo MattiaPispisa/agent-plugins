@@ -49,7 +49,8 @@ runCheck("frontmatter", "node", ["scripts/check-frontmatter.ts"]);
 runCheck("token budget", "node", ["scripts/check-token-budget.ts"]);
 
 if (commandExists("lychee")) {
-  // Pass an explicit file list, not a glob, so lychee never scans node_modules/ or .claude/.
+  // Pass an explicit file list (tracked and non-ignored Markdown: the CI checkout plus new
+  // files), not a glob, so ignored dirs like node_modules/ and .claude/plans/ are skipped.
   console.log("==> links");
   const files = markdownFiles();
   if (files === null) {

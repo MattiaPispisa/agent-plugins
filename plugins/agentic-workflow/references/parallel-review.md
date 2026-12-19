@@ -77,10 +77,13 @@ sections changed since the last round with the reason for each change (the
 list also includes every section affected by a change elsewhere, even if
 its own text did not change: steps whose Refs cite a changed ID, and steps
 affected by a changed execution rule, e.g. a parallel group added in Rule 1
-or a tier renamed in Rule 7, or by changed dependencies), the three angles
-above, the Finding schema and the same risks-angle files as in round 1 (`skills/blueprint/references/execution-rules.md`, plus
-`skills/blueprint/references/parallel-steps.md` only when the plan's Rule 1
-records parallel groups), all as absolute paths. It reviews only the changed
+or a tier renamed in Rule 7, or by changed dependencies; it also names
+sections or IDs removed since the last round and the steps that relied on
+them), the three angles above, the Finding schema and the risks-angle files
+(`skills/blueprint/references/execution-rules.md`, plus
+`skills/blueprint/references/parallel-steps.md` when the plan's Rule 1
+records parallel groups at this round, even if round 1 had none), all as
+absolute paths. It reviews only the changed
 sections and their consistency with the rest of the plan. It covers all three
 angles and tags each finding with the one angle it belongs to, so the Finding
 schema and the Merge rules apply unchanged.

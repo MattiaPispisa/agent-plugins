@@ -59,7 +59,7 @@ test("listUnmeasuredFiles finds .md files in references/templates folders outsid
       mkdirSync(dirname(join(dir, f)), { recursive: true });
       writeFileSync(join(dir, f), "x");
     }
-    assert.deepEqual(listUnmeasuredFiles(dir), [
+    assert.deepEqual(listUnmeasuredFiles(dir, listMeasuredFiles(dir)), [
       "agents/templates/z.md",
       "references/sub/deep.md",
       "skills/s1/other/references/y.md",

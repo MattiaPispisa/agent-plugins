@@ -9,26 +9,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parsePluginDetails, type PluginDetails } from "./lib/plugin-details.ts";
-import { compareBudgets } from "./lib/budget.ts";
+import { compareBudgets, own, validateBudget, type Budget } from "./lib/budget.ts";
 import { fakeSkillNames, listMeasuredFiles, listUnmeasuredFiles } from "./lib/ref-files.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BUDGET_FILE = join(ROOT, "scripts", "token-budget.json");
 
-interface PluginBudget {
-  always_on?: number;
-  on_invoke?: Record<string, number>;
-  files?: Record<string, number>;
-}
-interface Budget {
-  claude_version?: string;
-  plugins?: Record<string, PluginBudget>;
-}
-
-class DieError extends Error {}
-
 function die(msg: string): never {
-  throw new DieError(msg);
+  throw new Error(msg);
 }
 
 function run(args: string[], env: NodeJS.ProcessEnv) {
@@ -41,51 +29,6 @@ function readJson(path: string): unknown {
   } catch (e) {
     return die(`cannot read ${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
-}
-
-function isObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-
-function checkNumberMap(v: unknown, path: string, prefix: string): void {
-  if (v === undefined) {
-    return;
-  }
-  if (!isObject(v)) {
-    die(`${prefix}: ${path} must be an object`);
-  }
-  for (const [c, n] of Object.entries(v)) {
-    if (typeof n !== "number") {
-      die(`${prefix}: ${path}.${c} must be a number`);
-    }
-  }
-}
-
-function validateBudget(raw: unknown): Budget {
-  const f = `${BUDGET_FILE}: invalid budget file`;
-  if (!isObject(raw)) {
-    die(`${f}: must be a JSON object`);
-  }
-  if (raw.plugins !== undefined) {
-    if (!isObject(raw.plugins)) {
-      die(`${f}: 'plugins' must be an object`);
-    }
-    for (const [name, pb] of Object.entries(raw.plugins)) {
-      if (!isObject(pb)) {
-        die(`${f}: plugins.${name} must be an object`);
-      }
-      if (pb.always_on !== undefined && typeof pb.always_on !== "number") {
-        die(`${f}: plugins.${name}.always_on must be a number`);
-      }
-      checkNumberMap(pb.files, `plugins.${name}.files`, f);
-      checkNumberMap(pb.on_invoke, `plugins.${name}.on_invoke`, f);
-    }
-  }
-  return raw as Budget;
-}
-
-function own<T>(obj: Record<string, T> | undefined, key: string): T | undefined {
-  return obj !== undefined && Object.hasOwn(obj, key) ? obj[key] : undefined;
 }
 
 /** Run `claude --plugin-dir <dir> plugin details <name>` and parse it, or die. */
@@ -146,7 +89,13 @@ function measureFiles(pdir: string, files: string[], env: NodeJS.ProcessEnv): Re
 }
 
 function main(): void {
-  const budget = validateBudget(readJson(BUDGET_FILE));
+  const raw = readJson(BUDGET_FILE);
+  let budget: Budget;
+  try {
+    budget = validateBudget(raw);
+  } catch (e) {
+    return die(`${BUDGET_FILE}: invalid budget file: ${e instanceof Error ? e.message : String(e)}`);
+  }
 
   const cfg = mkdtempSync(join(tmpdir(), "token-budget-"));
   let failed = false;
@@ -190,12 +139,13 @@ function main(): void {
         pb.always_on === undefined ? {} : { "always-on": pb.always_on },
       );
       const onInvoke = compareBudgets(name, parsed.components, pb.on_invoke);
-      const files = compareBudgets(name, measureFiles(pdir, listMeasuredFiles(pdir), env), pb.files);
+      const measured = listMeasuredFiles(pdir);
+      const files = compareBudgets(name, measureFiles(pdir, measured, env), pb.files);
       for (const c of [always, onInvoke, files]) {
         rows.push(...c.rows);
         failed ||= c.failed;
       }
-      for (const f of listUnmeasuredFiles(pdir)) {
+      for (const f of listUnmeasuredFiles(pdir, measured)) {
         rows.push([`${name}/${f}`, "-", "-", "FAIL (not measured: outside the measured patterns)"]);
         failed = true;
       }
@@ -222,10 +172,6 @@ function main(): void {
 try {
   main();
 } catch (e) {
-  if (e instanceof DieError) {
-    console.error(`ERROR: ${e.message}`);
-    process.exit(2);
-  }
   console.error(`ERROR: ${e instanceof Error ? e.message : String(e)}`);
   process.exit(2);
 }

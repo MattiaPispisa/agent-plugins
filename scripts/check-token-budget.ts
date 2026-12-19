@@ -3,12 +3,14 @@
 // Budget file: scripts/token-budget.json. Exit codes: 0 ok, 1 over budget,
 // 2 tooling/parse error.
 import { spawnSync } from "node:child_process";
-import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { parsePluginDetails } from "./lib/plugin-details.ts";
+import { parsePluginDetails, type PluginDetails } from "./lib/plugin-details.ts";
+import { compareBudgets } from "./lib/budget.ts";
+import { fakeSkillNames, listMeasuredFiles } from "./lib/ref-files.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BUDGET_FILE = join(ROOT, "scripts", "token-budget.json");
@@ -16,6 +18,7 @@ const BUDGET_FILE = join(ROOT, "scripts", "token-budget.json");
 interface PluginBudget {
   always_on?: number;
   on_invoke?: Record<string, number>;
+  files?: Record<string, number>;
 }
 interface Budget {
   claude_version?: string;
@@ -44,6 +47,20 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function checkNumberMap(v: unknown, path: string, prefix: string): void {
+  if (v === undefined) {
+    return;
+  }
+  if (!isObject(v)) {
+    die(`${prefix}: ${path} must be an object`);
+  }
+  for (const [c, n] of Object.entries(v)) {
+    if (typeof n !== "number") {
+      die(`${prefix}: ${path}.${c} must be a number`);
+    }
+  }
+}
+
 function validateBudget(raw: unknown): Budget {
   const f = `${BUDGET_FILE}: invalid budget file`;
   if (!isObject(raw)) {
@@ -60,16 +77,8 @@ function validateBudget(raw: unknown): Budget {
       if (pb.always_on !== undefined && typeof pb.always_on !== "number") {
         die(`${f}: plugins.${name}.always_on must be a number`);
       }
-      if (pb.on_invoke !== undefined) {
-        if (!isObject(pb.on_invoke)) {
-          die(`${f}: plugins.${name}.on_invoke must be an object`);
-        }
-        for (const [c, v] of Object.entries(pb.on_invoke)) {
-          if (typeof v !== "number") {
-            die(`${f}: plugins.${name}.on_invoke.${c} must be a number`);
-          }
-        }
-      }
+      checkNumberMap(pb.files, `plugins.${name}.files`, f);
+      checkNumberMap(pb.on_invoke, `plugins.${name}.on_invoke`, f);
     }
   }
   return raw as Budget;
@@ -77,6 +86,63 @@ function validateBudget(raw: unknown): Budget {
 
 function own<T>(obj: Record<string, T> | undefined, key: string): T | undefined {
   return obj !== undefined && Object.hasOwn(obj, key) ? obj[key] : undefined;
+}
+
+/** Run `claude --plugin-dir <dir> plugin details <name>` and parse it, or die. */
+function pluginDetails(dir: string, name: string, env: NodeJS.ProcessEnv, what: string): PluginDetails {
+  const res = run(["claude", "--plugin-dir", dir, "plugin", "details", name], env);
+  if (res.error) {
+    return die(`cannot run 'plugin details ${name}' (${what}): ${res.error.message}`);
+  }
+  let parsed: PluginDetails | null;
+  try {
+    parsed = res.status === 0 ? parsePluginDetails(res.stdout ?? "") : null;
+  } catch (e) {
+    return die(`cannot parse 'plugin details ${name}' (${what}): ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (parsed === null) {
+    return die(`'plugin details ${name}' (${what}) failed:\n${res.stdout ?? ""}${res.stderr ?? ""}`);
+  }
+  return parsed;
+}
+
+/** Measure each file as the body of a fake skill in a temporary plugin (one `plugin details` call). */
+function measureFiles(pdir: string, files: string[], env: NodeJS.ProcessEnv): Record<string, number> {
+  if (files.length === 0) {
+    return {};
+  }
+  const tmp = mkdtempSync(join(tmpdir(), "refmeasure-"));
+  try {
+    mkdirSync(join(tmp, ".claude-plugin"));
+    writeFileSync(
+      join(tmp, ".claude-plugin", "plugin.json"),
+      JSON.stringify({ name: "refmeasure", version: "0.0.0" }),
+    );
+    const { nameByFile, fileByName } = fakeSkillNames(files);
+    for (const f of files) {
+      const n = nameByFile.get(f)!;
+      mkdirSync(join(tmp, "skills", n), { recursive: true });
+      const body = readFileSync(join(pdir, f), "utf-8");
+      writeFileSync(join(tmp, "skills", n, "SKILL.md"), `---\nname: ${n}\ndescription: x\n---\n${body}`);
+    }
+    const parsed = pluginDetails(tmp, "refmeasure", env, `files of ${pdir}`);
+    const out: Record<string, number> = {};
+    for (const [n, v] of Object.entries(parsed.components)) {
+      const f = fileByName.get(n);
+      if (f === undefined) {
+        return die(`unexpected component ${n} in file measurement`);
+      }
+      out[f] = v;
+    }
+    for (const f of files) {
+      if (!Object.hasOwn(out, f)) {
+        die(`file ${f} missing from measurement output`);
+      }
+    }
+    return out;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 function main(): void {
@@ -111,49 +177,23 @@ function main(): void {
         die(`${manifest}: 'name' must be a non-empty string`);
       }
       seen.add(name);
-      const res = run(["claude", "--plugin-dir", pdir, "plugin", "details", name], env);
-      if (res.status !== 0) {
-        die(`cannot parse 'plugin details ${name}' output:\n${res.stdout}${res.stderr}`);
-      }
-      let parsed;
-      try {
-        parsed = parsePluginDetails(res.stdout);
-      } catch (e) {
-        die(e instanceof Error ? e.message : String(e));
-      }
-      if (parsed === null) {
-        die(`cannot parse 'plugin details ${name}' output:\n${res.stdout}${res.stderr}`);
-      }
+      const parsed = pluginDetails(pdir, name, env, `plugin ${name}`);
       const pb = own(budget.plugins, name);
       if (pb === undefined) {
         rows.push([name, "-", "-", "FAIL (no budget entry)"]);
         failed = true;
         continue;
       }
-      const checks: [string, number, number | undefined][] = [
-        [`${name}/always-on`, parsed.alwaysOn, pb.always_on],
-      ];
-      for (const [c, v] of Object.entries(parsed.components)) {
-        checks.push([`${name}/${c}`, v, own(pb.on_invoke, c)]);
-      }
-      for (const [label, val, b] of checks) {
-        let status: string;
-        if (b === undefined) {
-          status = "FAIL (no budget)";
-          failed = true;
-        } else if (val > b) {
-          status = "FAIL (over budget)";
-          failed = true;
-        } else {
-          status = "ok";
-        }
-        rows.push([label, String(val), b === undefined ? "-" : String(b), status]);
-      }
-      for (const [c, b] of Object.entries(pb.on_invoke ?? {})) {
-        if (!Object.hasOwn(parsed.components, c)) {
-          rows.push([`${name}/${c}`, "-", String(b), "FAIL (stale budget: not measured)"]);
-          failed = true;
-        }
+      const always = compareBudgets(
+        name,
+        { "always-on": parsed.alwaysOn },
+        pb.always_on === undefined ? {} : { "always-on": pb.always_on },
+      );
+      const onInvoke = compareBudgets(name, parsed.components, pb.on_invoke);
+      const files = compareBudgets(name, measureFiles(pdir, listMeasuredFiles(pdir), env), pb.files);
+      for (const c of [always, onInvoke, files]) {
+        rows.push(...c.rows);
+        failed ||= c.failed;
       }
     }
 

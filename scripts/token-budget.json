@@ -10,6 +10,15 @@
         "explorer": 410,
         "researcher": 290,
         "worker": 630
+      },
+      "files": {
+        "references/parallel-review.md": 1320,
+        "skills/blueprint/references/execution-rules.md": 4290,
+        "skills/blueprint/references/small-tasks.md": 1060,
+        "skills/blueprint/templates/plan-template-small.md": 790,
+        "skills/blueprint/templates/plan-template.md": 950,
+        "skills/blueprint/templates/project-defaults-template.md": 500,
+        "skills/execute-plan/references/parallel-groups.md": 1430
       }
     }
   }

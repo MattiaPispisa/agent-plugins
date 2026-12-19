@@ -59,11 +59,10 @@ for risks), and reads the plan and the files it cites:
   paths, "done when", validation, tier); paths and cited files exist and
   match the plan;
 - **risks**: irreversible actions, missing checkpoints, order and
-  dependencies, parallel group conditions, failure handling (give this
-  reviewer the absolute path of
+  dependencies, parallel group conditions, failure handling (the caller
+  passes this reviewer the path of blueprint's
   `skills/blueprint/references/execution-rules.md` for the parallel group
-  conditions (the plugin root is the parent of the folder this file was
-  read from));
+  conditions);
 - **coverage**: goal and steps match: the whole scope is covered and nothing
   is out of scope; Decisions are reflected in the steps; no contradictions
   between Decisions, rules and steps; concrete model names appear only in

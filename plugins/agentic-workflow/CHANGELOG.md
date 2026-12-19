@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Progressive disclosure: `execute-plan`'s parallel groups and `blueprint`'s small-task and re-sizing rules moved to `references/`. On-invoke cost at the end of that refactor: `execute-plan` ~2.9k -> ~1.7k tokens, `blueprint` ~3.7k -> ~3.1k (clean config, CLI 2.1.319). Later features added some back; final measurements: always-on 459, `blueprint` 3400, `execute-plan` 1900, `orchestrate` 1300, `agentic-workflow:explorer` 370, `agentic-workflow:researcher` 260, `agentic-workflow:worker` 570.
+- Progressive disclosure: `execute-plan`'s parallel groups and `blueprint`'s small-task and re-sizing rules moved to `references/`. On-invoke cost at the end of that refactor: `execute-plan` ~2.9k -> ~1.7k tokens, `blueprint` ~3.7k -> ~3.1k (clean config, CLI 2.1.319). Later features added some back; final measurements: always-on 459, `blueprint` 3400, `execute-plan` 2000, `orchestrate` 1300, `agentic-workflow:explorer` 370, `agentic-workflow:researcher` 260, `agentic-workflow:worker` 570.
 - `agentic-workflow:explorer` uses an output schema given in the brief.
 - `agentic-workflow:worker` follows a brief that limits verification.
 - The frontmatter check moved to `scripts/`, and CI pins the Claude Code CLI to the version recorded in `scripts/token-budget.json`.

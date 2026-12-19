@@ -90,11 +90,16 @@ For each step, from the next one onwards:
    validation and wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to fix,
    with the same `model` and `effort` as the step's subagent (none if the plan
-   has no model-tiers rule). For missing red evidence, tell it to run the
-   test in `git worktree add --detach <tmp dir> HEAD` with only the step's
-   new or changed test files copied in, show it fails for the expected
-   reason, then `git worktree remove --force <tmp dir>`; green is the normal
-   suite in the working tree. If the same failure happens twice — including
+   has no model-tiers rule). For missing red evidence, tell it to reproduce
+   red on the pre-step state without touching the working tree: in
+   `git worktree add --detach <tmp dir> HEAD` (pre-step if earlier steps
+   are committed), prepared like the test environment (worktree setup or
+   install command), copy in the step's test files and the fixtures/helpers
+   they need, show it fails for the expected reason, then
+   `git worktree remove --force <tmp dir>`; green is the normal suite in the
+   working tree. If that can't give a meaningful red run (e.g. earlier steps
+   uncommitted, setup impossible), stop and ask the user instead of
+   retrying. If the same failure happens twice — including
    when `worker` already stopped after hitting the same error twice
    internally — follow rule 6 failure handling: stop, mark the step
    `blocked` in the progress log with what was tried, and report to the user.

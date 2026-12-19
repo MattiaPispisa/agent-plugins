@@ -239,8 +239,9 @@ If the user's request already states a rule, record it and don't ask again.
 2. **Fresh review.** For a standard plan, run the parallel review of
    `${CLAUDE_PLUGIN_ROOT}/references/parallel-review.md` (Use A): 3
    `agentic-workflow:explorer` agents, each given the plan path, its angle
-   and the Finding schema; then merge per the reference. Treat the findings
-   as input, not verdict (small plans:
+   and the Finding schema (the risks one also
+   `${CLAUDE_SKILL_DIR}/references/execution-rules.md`); then merge per the
+   reference. Treat the findings as input, not verdict (small plans:
    `${CLAUDE_SKILL_DIR}/references/small-tasks.md` § 5).
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,

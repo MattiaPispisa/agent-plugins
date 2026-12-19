@@ -18,16 +18,17 @@ group, or a group is `in progress` or `blocked`; followed instead of
    - Note the base, `git rev-parse HEAD`, in a Log line. Mark every step of
      the group `in progress`, and set **Next step** to the group.
 2. **Spawn** one subagent per step, all in the same message, each with
-   `isolation: "worktree"` and the step's tier. Besides the usual brief, tell
-   it to:
+   `isolation: "worktree"` and the step's tier. Besides the usual brief
+   (`SKILL.md` § 3 point 1), tell it to:
    - first check it is in its own worktree: `git rev-parse --git-dir` must
      differ from `git rev-parse --git-common-dir`, and
      `git rev-parse --show-toplevel` must differ from `<main>`. Otherwise,
      run nothing else and report it;
    - read every path in the brief as relative to the repository root, and
      work only inside its worktree, never under `<main>`. The one exception:
-     the plan file is at `<main>/<plan path>` — read it there if needed,
-     never edit it;
+     the plan file is at `<main>/<plan path>`: open it only if the
+     brief leaves a doubt, read only the section you need (usually
+     Decisions), never edit it;
    - run `git reset --hard <base>` and check that `git rev-parse HEAD`
      prints `<base>` (a new worktree may start from the default branch);
    - run the plan's worktree setup command, if any;

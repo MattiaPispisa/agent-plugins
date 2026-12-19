@@ -8,6 +8,10 @@ argument-hint: "[plan-file]"
 
 Plan: $ARGUMENTS
 
+Paths: `SKILL_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
+`${CLAUDE_PLUGIN_ROOT}`. When you pass a path to a subagent or write it in a
+plan, expand the prefix to the absolute path.
+
 The plan file is the single source of truth: its **Decisions** and
 **Execution rules** were agreed with the user and bind you. Your job is to
 carry them out faithfully and keep the **Progress log** honest, so that
@@ -29,7 +33,7 @@ user — knows exactly which step is done and which comes next.
 3. From the **Progress log**, find the next step (first one not `done` or
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on. If a parallel group is left `in progress` or
-   `blocked`, read `${CLAUDE_SKILL_DIR}/references/parallel-groups.md` now;
+   `blocked`, read `SKILL_DIR/references/parallel-groups.md` now;
    the group resumes as its point 5 describes.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
@@ -37,6 +41,11 @@ user — knows exactly which step is done and which comes next.
    expected, and so are worktrees under `.claude/worktrees/`). If they
    disagree, stop and ask the user — don't guess which one is right.
 5. Set the status to `in progress` if it isn't already.
+6. Load what the remaining steps need:
+   - if rule 2 asks for test-first (red-green) for any remaining step, read
+     `PLUGIN_ROOT/references/test-first.md` now;
+   - if any remaining step has Mode `/agentic-workflow:orchestrate`, read
+     `SKILL_DIR/references/orchestrate-steps.md` now.
 
 ## 3. Run each step
 
@@ -47,28 +56,29 @@ For each step, from the next one onwards:
    starting. Mark the step `in progress` in the progress log before
    delegating. By default the main session does no work itself:
    - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
-     available, else a general-purpose one) with a self-contained brief built
-     from the step: goal, files, instructions, done-when, validation, the
-     decisions that apply, and the path of the plan file for reference. Ask
-     for a short report back: what changed, what was run, open issues.
-     Spawn it on the step's tier (see **Tier** below).
-   - Mode `/agentic-workflow:orchestrate`: invoke the
-     `agentic-workflow:orchestrate` skill with the plan path and the step
-     number (e.g. `.claude/plans/x.md step 3`). Subagents can't spawn
-     subagents, so this runs in the main session.
-   - No **Mode** field (small plans): run the step as rule 1 says, on the
-     step's tier for any subagent it spawns. A missing **Human checkpoint**
-     field means no checkpoint.
+     available, else a general-purpose one) with the step brief (below).
+   - Mode `/agentic-workflow:orchestrate`: follow
+     `SKILL_DIR/references/orchestrate-steps.md` (invoke, and what its
+     verification covers; read it now if you haven't).
+   - No **Mode** field (small plans): run the step as rule 1 says; any
+     subagent it spawns gets the step brief (below). A missing **Human
+     checkpoint** field means no checkpoint.
    - Steps in a parallel group (rule 1): run the group as *Parallel groups*
-     below and `${CLAUDE_SKILL_DIR}/references/parallel-groups.md` describe.
+     below and `SKILL_DIR/references/parallel-groups.md` describe.
      When that file says to run a step sequentially, run it with the bullets
      above, without `isolation`. Never run steps in parallel otherwise.
 
-   If rule 2 asks for test-first (red-green) for this step (as rule 2 words
-   it), every subagent brief for it, whatever the Mode, says so and asks
-   for the red output and then the green one in the report. A step you do
-   yourself (rule 1) you work red-green too, keeping both outputs as the
-   evidence for point 2.
+   **Step brief** (any subagent spawned for a step): self-contained, built
+   from the step: goal, files, instructions, done-when, validation, and the
+   full text of the Decisions and Key facts cited in its **Refs** (a plan
+   without Refs: the decisions that apply). Pass the plan path with the rule
+   "open it only if the brief leaves a doubt, and read only the section you
+   need (usually Decisions)". Ask for a short report back: what changed, what
+   was run, open issues. Spawn it on the step's tier (see **Tier** below).
+
+   If rule 2 asks for test-first (red-green) for this step, follow the
+   execute-plan section of `PLUGIN_ROOT/references/test-first.md` for the
+   brief (read it now if you haven't).
 
    **Tier** (rule 7, model tiers): every subagent you spawn for a step —
    including one sent to fix a failed validation — gets the `model` and
@@ -81,27 +91,23 @@ For each step, from the next one onwards:
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's "all
    tests pass" is a claim to verify, not evidence. If rule 2 asks for
-   test-first (red-green) for this step, check that the red output fails for
-   the expected reason (the behaviour or symbol under test is missing, not a
-   typo or a broken test setup), that the test exists and that it now passes.
-   A missing red evidence can't be reconstructed reliably once the
-   implementation exists: don't send it to a fix subagent or retry; stop,
-   record it in the progress log as for other stops, and ask the user (e.g.
-   accept the step without red evidence, or redo it test-first).
-   If the step ran via `/agentic-workflow:orchestrate` in this session, its
-   verification already covers what it ran (its § 4 check of the red evidence
-   counts; don't ask for it again in its report; if it reports the red
-   evidence missing, stop and ask as above) — only run remaining rule 2
-   checks it did not cover. If the step has an `after` **human checkpoint**,
-   stop after validation and wait for the user's go-ahead before committing
-   or moving on.
-3. **If validation fails**, send the failure details back to a subagent to fix,
-   with the same `model` and `effort` as the step's subagent (none if the plan
-   has no model-tiers rule; missing red evidence is handled in point 2, not
-   here). If the same failure happens twice — including
+   test-first (red-green) for this step, check the red evidence as the
+   execute-plan section of `PLUGIN_ROOT/references/test-first.md` says (read
+   it now if you haven't). A step run via orchestrate: see
+   `SKILL_DIR/references/orchestrate-steps.md` (read it now if you haven't).
+   If the step has an `after` **human checkpoint**, stop after validation and
+   wait for the user's go-ahead before committing or moving on.
+3. **If validation fails**, send the failure details back to a subagent to
+   fix, with the same `model` and `effort` as the step's subagent (none if
+   the plan has no model-tiers rule; missing red evidence is handled in
+   point 2, not here) and the same brief as point 1 (cited Refs in full, plan
+   path with the same rule), without the test-first request: the red
+   evidence was already checked in point 2. For a step that ran via
+   orchestrate, build the brief from the step as for Mode `subagent`
+   (point 1's brief contents). If the same failure happens twice, including
    when `worker` already stopped after hitting the same error twice
-   internally — follow rule 6 failure handling: stop, mark the step
-   `blocked` in the progress log with what was tried, and report to the user.
+   internally, follow rule 6 failure handling: stop, mark the step `blocked`
+   in the progress log with what was tried, and report to the user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
    status, `Commit / ref`, notes worth keeping (decisions made inside the
    reversible margin, caveats), the **Next step** line, and a dated line in
@@ -126,7 +132,7 @@ Any other wording about parallel steps (plans written before 1.1.0): run
 those steps sequentially and say so.
 
 When the next step belongs to a parallel group, or a group is `in progress`
-or `blocked`, read `${CLAUDE_SKILL_DIR}/references/parallel-groups.md` and
+or `blocked`, read `SKILL_DIR/references/parallel-groups.md` and
 follow it instead of § 3 points 1–4: from its point 1 if all the group's
 steps are `todo`, from its point 5 if any is `in progress` or `blocked`.
 

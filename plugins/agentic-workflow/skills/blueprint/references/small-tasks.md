@@ -33,6 +33,8 @@ When switching to `standard`:
 - if the plan is already written, move it onto `templates/plan-template.md`,
   adding the fields the small template lacks (Mode, Depends on, Human
   checkpoint).
+- the next Phase 6 fresh review starts again at round 1 (the parallel
+  review with three reviewers), not a delta review.
 
 ## 3. Phase 3 — Clarify
 

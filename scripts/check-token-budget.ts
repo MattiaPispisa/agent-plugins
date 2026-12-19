@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { parsePluginDetails, type PluginDetails } from "./lib/plugin-details.ts";
 import { compareBudgets } from "./lib/budget.ts";
-import { fakeSkillNames, listMeasuredFiles } from "./lib/ref-files.ts";
+import { fakeSkillNames, listMeasuredFiles, listUnmeasuredFiles } from "./lib/ref-files.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BUDGET_FILE = join(ROOT, "scripts", "token-budget.json");
@@ -194,6 +194,10 @@ function main(): void {
       for (const c of [always, onInvoke, files]) {
         rows.push(...c.rows);
         failed ||= c.failed;
+      }
+      for (const f of listUnmeasuredFiles(pdir)) {
+        rows.push([`${name}/${f}`, "-", "-", "FAIL (not measured: outside the measured patterns)"]);
+        failed = true;
       }
     }
 

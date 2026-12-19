@@ -70,8 +70,11 @@ For each step, from the next one onwards:
 
    **Step brief** (any subagent spawned for a step): self-contained, built
    from the step: goal, files, instructions, done-when, validation, and the
-   full text of the Decisions and Key facts cited in its **Refs** (a plan
-   without Refs: the decisions that apply). Pass the plan path with the rule
+   full text of the Decisions and Key facts cited in its **Refs**, including
+   IDs added during execution (a plan without Refs: the decisions and Key
+   facts that apply). If the step's Validation or Instructions cite an
+   execution rule (e.g. "rule 2"), include that rule's text (e.g. the
+   validation commands). Pass the plan path with the rule
    "open it only if the brief leaves a doubt, and read only the section you
    need (usually Decisions)". Ask for a short report back: what changed, what
    was run, open issues. Spawn it on the step's tier (see **Tier** below).
@@ -124,6 +127,8 @@ If you hit a decision the plan doesn't cover, stop and ask the user; record
 the answer in **Decisions** before continuing. If the plan turns out to be
 wrong (a step is impossible or contradicts the code), don't silently rewrite
 it: explain, propose the amendment, and apply it only once the user agrees.
+When you record a Decision or apply an amendment, add its ID to the **Refs**
+of every remaining step it affects, so their briefs carry it.
 
 ### Parallel groups
 

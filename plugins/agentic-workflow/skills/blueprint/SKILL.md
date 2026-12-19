@@ -241,7 +241,7 @@ If the user's request already states a rule, record it and don't ask again.
    `SKILL_DIR/references/execution-rules.md`, plus
    `SKILL_DIR/references/parallel-steps.md` only when the plan's Rule 1
    records parallel groups). From round 2, the delta review of Use A (one
-   explorer on the changed sections). Expand the plan path and the
+   explorer on the changed and affected sections, as Use A lists). Expand the plan path and the
    reference paths to absolute paths. Then merge per the reference. Treat
    the findings as input, not verdict (small plans:
    `SKILL_DIR/references/small-tasks.md` § 5).
@@ -258,14 +258,14 @@ so — the goal itself may need splitting.
 
 ### Save the project defaults
 
-Once the plan is `ready` (both sizes), ask one question. No
+Once the plan is `ready` (both sizes), first read
+`SKILL_DIR/references/project-defaults.md` if you haven't yet: its save
+rules apply whether the file exists or not. Then ask one question. No
 `.claude/agentic-workflow.md`: save the agreed rules there (save
 (Recommended) / not now / "discuss")? It exists and the plan's rules
-differ from it or settle rules it lacks (per
-`SKILL_DIR/references/project-defaults.md`): update it, or keep them for
-this plan only (Recommended: deviations depend on the task)? Before asking, read
-`SKILL_DIR/references/project-defaults.md` now if you haven't yet. Write
-per its save rules, from
+differ from it or settle rules it lacks (per that reference): update it, or
+keep them for this plan only (Recommended: deviations depend on the task)?
+Write per its save rules, from
 `SKILL_DIR/templates/project-defaults-template.md`.
 
 ## Phase 7 — Hand off

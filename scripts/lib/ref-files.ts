@@ -13,6 +13,21 @@ export function listMeasuredFiles(pluginDir: string): string[] {
   return [...out].sort();
 }
 
+/** `.md` files in a `references/` or `templates/` folder at any depth that the measured patterns miss, sorted. */
+export function listUnmeasuredFiles(pluginDir: string): string[] {
+  const measured = new Set(listMeasuredFiles(pluginDir));
+  const out = new Set<string>();
+  for (const p of ["**/references/**/*.md", "**/templates/**/*.md"]) {
+    for (const f of globSync(p, { cwd: pluginDir })) {
+      const rel = f.split("\\").join("/");
+      if (!measured.has(rel)) {
+        out.add(rel);
+      }
+    }
+  }
+  return [...out].sort();
+}
+
 /** Unique fake skill name per file (`f001`, `f002`, ...; fixed width so the wrapper length is stable) and the reverse map. */
 export function fakeSkillNames(files: string[]): {
   nameByFile: Map<string, string>;

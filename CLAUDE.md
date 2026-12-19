@@ -31,7 +31,7 @@ Pure logic lives in `scripts/lib/` (`frontmatter.ts`, `plugin-details.ts`, `ref-
 - The file records the CLI version. CI installs that exact version; a local mismatch prints a WARNING.
 - Budget = measurement + 10%, rounded up to the next ten. Every component must have a budget.
 - Files in `references/` and `templates/` (`references/*.md`, `skills/*/references/*.md`, `skills/*/templates/*.md`) are measured too: each is copied as the body of a skill in a temporary plugin and measured with one `plugin details` call. Their budgets live under `files` (path relative to the plugin folder) in `token-budget.json`.
-- Every measured file has a budget; a file without a budget, or a budget for a missing file, fails the check.
+- Every measured file has a budget; a file without a budget, a budget for a missing file, or a `.md` file in a `references/` or `templates/` folder outside those patterns fails the check.
 - Update it deliberately and say so in the commit. Never raise it just to make CI green.
 
 ## Skill conventions

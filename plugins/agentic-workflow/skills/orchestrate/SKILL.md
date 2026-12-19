@@ -8,28 +8,15 @@ effort: high
 
 Task: $ARGUMENTS
 
+Paths: `SKILL_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
+`${CLAUDE_PLUGIN_ROOT}`. When you pass a path to a subagent or write it in a
+plan, expand the prefix to the absolute path.
+
 Follow this sequence. Do not skip steps even if a step feels unnecessary for
 a small task — say why you're skipping it instead of silently omitting it.
 
-## When the task is a step of a plan file
-
-If the task points at a plan file (for example one written by the
-`blueprint` skill under `.claude/plans/`) and a step of it, the step is your
-whole task:
-- Read the plan file first. Its **Goal**, **Decisions** and **Execution
-  rules** sections bind you: do not reopen decisions recorded there.
-- Scope is that single step. Don't start the next one, and don't update the
-  plan's progress log or run the "move to next step" rule (commit, push…):
-  whoever invoked you (usually `execute-plan`) does that after validating
-  your result.
-- The step's **Done when** and **Validation** fields are your done check.
-- If the plan has a model-tiers execution rule, spawn every subagent with
-  the `model` and `effort` that rule maps the step's **Tier** to (no Tier:
-  `strong`). You keep your own model and effort for planning and
-  verifying. A plan with no model-tiers rule (or one marked "not used"):
-  pass neither, so the agents' own defaults apply.
-- If the step turns out to need a decision the plan doesn't cover, stop and
-  report the fork instead of guessing.
+If the task points at a plan file and a step, read
+`SKILL_DIR/references/plan-step.md` first.
 
 ## 0. Load shared context
 If `CONTEXT.md` exists at the repo root, read it before planning and reuse
@@ -49,7 +36,7 @@ Decompose the task into subtasks and classify each one:
 
 Then pick the strategy: **≥ 5 homogeneous subtasks** (same work on
 different items) → parallel delegation, per Use C of
-`${CLAUDE_PLUGIN_ROOT}/references/parallel-review.md`; otherwise delegate
+`PLUGIN_ROOT/references/parallel-review.md`; otherwise delegate
 as in § 2.
 
 If there is more than one reasonable overall approach, commit to one: say
@@ -67,11 +54,11 @@ share no context with you or each other, so every brief must include:
 2. Exact file paths / URLs already known — don't make it rediscover them.
 3. What to hand back: a short report, not a narrated log.
 
-If the plan (or the task) asks for test-first (red-green), worker briefs
-include it and ask for the red output, then the green one. Such workers
-run tests, so delegate them one after another, never as parallel workers
-(Use C), even with ≥ 5 homogeneous subtasks. Edits you make yourself in
-such a task also go red-green: test first, red, then implement.
+If the plan (or the task) asks for test-first (red-green), read
+`PLUGIN_ROOT/references/test-first.md` now if you haven't. Worker briefs
+include the test-first request (not the file) and ask for the red output,
+then the green one; the orchestrate section says how to
+delegate and how to edit yourself.
 
 When you search yourself, grep first: narrow with `Grep`/`Glob`, then `Read`
 only the range that matters.
@@ -87,13 +74,9 @@ the blocker to the user with those specifics.
 Do not relay subagent self-reports as-is. Independently check: re-read
 changed files, re-run tests/build, or re-verify research claims against
 the primary source. This is where you catch a subagent that reported
-success incorrectly. If test-first (red-green) was asked, check the red
-output in the report (it fails for the expected reason: the behaviour
-or symbol under test is missing, not a typo or a broken test setup), that
-the test exists, and that it now passes. If a report lacks red evidence,
-don't ask for it in the same tree (the implementation is there): stop and
-report it to whoever invoked this skill (the user, or
-`/agentic-workflow:execute-plan` for a plan step).
+success incorrectly. If test-first (red-green) was asked, check the evidence as the
+orchestrate section of `PLUGIN_ROOT/references/test-first.md` says (read it
+now if you haven't), including what to do when red evidence is missing.
 
 For delicate results (irreversible or risky) or when the task asks for it,
 also run the adversarial verification (Use C of the reference above). It

@@ -2,41 +2,48 @@
 
 Plan → execute → verify for coding agents. See the [CHANGELOG](CHANGELOG.md).
 
-## How to work
+## /agentic-workflow:blueprint
 
-```
-/agentic-workflow:blueprint <context + goal>
-        │
-        ▼
-plan in .claude/plans/<slug>.md
-        │
-        ▼  (suggested, optional)
-/agentic-workflow:execute-plan <plan>
-        │
-        ▼  complex or delicate steps
-/agentic-workflow:orchestrate
-```
+Turns context and a goal into an agreed, self-contained plan in `.claude/plans/<slug>.md`; it plans only and executes nothing.
+Execution rules start from the project's [defaults file](skills/blueprint/templates/project-defaults-template.md) `.claude/agentic-workflow.md`, if present.
 
-- `/agentic-workflow:blueprint`: plans only, executes nothing. It offers:
-  - **Context gate**: checks that every file, link or image you refer to is readable before planning.
-  - **Small / standard sizing**: a small task gets fewer questions, a single review pass and a shorter plan. A trivial one gets the suggestion to skip the plan. You can override the size.
-  - **One question at a time**, recommended option first, with the option to discuss a doubt in chat.
-  - **Customisable workflow**: agrees the execution rules with you, starting from the project's defaults. The rules cover who does the work (including independent steps run in parallel, each in its own git worktree), how each step is validated, what happens between steps (commit, push, PR, stop for review), the final validation, and whether the plan is versioned.
-  - **`/agentic-workflow:orchestrate` for complex or delicate steps**, with optional human checkpoints.
-  - **Model tiers**: each step gets a tier (`light`, `balanced`, `strong`) that the plan maps to a model and effort, so well-specified work runs on cheaper models.
-  - **Self-contained plan** in `.claude/plans/<slug>.md`, reviewed by a fresh agent with no chat context, then handed off to `/agentic-workflow:execute-plan`.
-- `/agentic-workflow:execute-plan`: **optional**. Runs the plan step by step through subagents, validates each step and keeps the plan's progress log so work can be resumed. Parallel groups run in isolated worktrees and are brought back one step at a time. You can also run the plan another way.
-- `/agentic-workflow:orchestrate`: for a single complex task, with or without a plan. `/agentic-workflow:execute-plan` uses it for steps marked complex or delicate.
-
-## Who does what in /agentic-workflow:orchestrate
-
-```
-plan → delegate (explorer / worker / researcher) → verify
+```mermaid
+flowchart TD
+    A["/agentic-workflow:blueprint context + goal"] --> B{"Goal clear and every<br/>source readable?"}
+    B -- no --> X["Stop: say what is missing"]
+    B -- yes --> C["Understand the code<br/>(parallel explorers for independent areas)"]
+    C --> D["Size the task: small or standard"]
+    D --> E["Clarify doubts, one question at a time"]
+    E --> F["Agree execution rules<br/>(project defaults confirmed in one question)"]
+    F --> G["Write the plan, with a tier per step"]
+    G --> H["Self review + fresh review<br/>(3 parallel reviewers; 1 for small plans)"]
+    H -- "needs your input" --> E
+    H -- clean --> I["Offer to save the project defaults"]
+    I --> J["Hand off to /agentic-workflow:execute-plan"]
 ```
 
-- **main session** (Opus, high effort): plans, delegates, then reviews and verifies the result itself.
-- **`explorer`**: reads and maps the code, never edits.
-- **`worker`**: makes the changes and runs tests/build.
-- **`researcher`**: looks up docs and external references.
+## /agentic-workflow:execute-plan
 
-Subagents default to Opus, medium effort. On a plan step they run on the model and effort of the step's tier, as the plan's model-tiers rule maps it.
+Optional: runs a plan step by step, one subagent per step on the step's model tier, then validates each step itself (test-first, red-green, if the plan asks for it).
+Moves on as the plan says (commit, PR, stop for review) and keeps the progress log, so work can resume at any time.
+Independent steps can run in parallel git worktrees; complex or delicate steps go through `/agentic-workflow:orchestrate`.
+
+## /agentic-workflow:orchestrate
+
+Runs one complex task, with or without a plan: the main session plans, delegates to subagents (in parallel for many homogeneous subtasks), then verifies the result itself.
+For delicate results, read-only explorers also try to refute it; their findings add to the main session's verification, never replace it.
+
+```mermaid
+flowchart LR
+    P["Plan<br/>(main session)"] --> D["Delegate"]
+    D --> EX["explorer<br/>reads, never edits"]
+    D --> W["worker<br/>edits, runs tests/build"]
+    D --> R["researcher<br/>docs, references"]
+    EX --> V["Verify<br/>(main session)"]
+    W --> V
+    R --> V
+```
+
+## Ultracode
+
+Parallel reviews and explorations use ordinary subagents, not dynamic workflows. Run plans with ultracode off (`/effort ultracode off`) to keep `/agentic-workflow:execute-plan`'s step-by-step validation.

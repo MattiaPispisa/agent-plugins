@@ -17,14 +17,17 @@ Everything (skills, READMEs, CHANGELOG, scripts, commits) is written in English.
 - The plugin description is identical in `plugin.json` and `.claude-plugin/marketplace.json`. The root `README.md` carries the same content (Markdown formatting, plus the pointer to the plugin README). Change all three together.
 
 ## Local checks
-Run `scripts/check-all.sh` before pushing. It runs every check even if one fails, then prints a summary:
+Scripts are TypeScript run natively by Node (>=24, no build). Run `npm ci` once, then `npm run check` before pushing. It runs every check even if one fails, then prints a summary:
 - `claude plugin validate --strict` on the marketplace and on each plugin;
-- `scripts/check_frontmatter.py` (strict frontmatter); it uses system `pyyaml` or creates `.venv-checks/` with it;
-- `scripts/check_token_budget.py` (token budget);
-- `lychee --offline` link check on `*.md`. `lychee` is optional locally (reported as SKIP); CI always runs it.
+- `npm run typecheck` (`tsc --noEmit`) and `npm test` (`node:test` unit tests in `scripts/lib/*.test.ts`);
+- `scripts/check-frontmatter.ts` (strict frontmatter, parsed with `yaml`);
+- `scripts/check-token-budget.ts` (token budget);
+- `lychee --offline` link check on the Markdown files (an explicit file list, so `node_modules/` is never scanned). `lychee` is optional locally (reported as SKIP); CI always runs it.
+
+Pure logic lives in `scripts/lib/` (`frontmatter.ts`, `plugin-details.ts`); the entrypoints only do I/O.
 
 ## Token budget
-- Budgets live in `scripts/token-budget.json`. `scripts/check_token_budget.py` measures via `claude plugin details` with a clean temporary `CLAUDE_CONFIG_DIR`.
+- Budgets live in `scripts/token-budget.json`. `scripts/check-token-budget.ts` measures via `claude plugin details` with a clean temporary `CLAUDE_CONFIG_DIR`.
 - The file records the CLI version. CI installs that exact version; a local mismatch prints a WARNING.
 - Budget = measurement + 10%, rounded up to the next ten. Every component must have a budget.
 - Update it deliberately and say so in the commit. Never raise it just to make CI green.

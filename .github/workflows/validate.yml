@@ -14,17 +14,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Official validator: marketplace and plugin manifests.
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
+
+      # Run before `npm ci` so node_modules/ (lots of third-party .md) is never scanned.
+      # A broken link must not stop the other checks: it is reported at the end.
+      - name: Check local Markdown links
+        id: links
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --exclude-path node_modules './**/*.md'
+          fail: true
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Install Claude Code
         run: |
-          version="$(python3 -c 'import json;print(json.load(open("scripts/token-budget.json"))["claude_version"])')"
+          version="$(node -p "require('./scripts/token-budget.json').claude_version")"
           test -n "$version"
           npm install -g --silent "@anthropic-ai/claude-code@$version"
 
+      # Official validator: marketplace and plugin manifests.
       - name: Validate manifests (claude plugin validate)
         run: |
           claude plugin validate --strict .
@@ -32,22 +45,22 @@ jobs:
             claude plugin validate --strict "$plugin"
           done
 
+      - name: Typecheck scripts
+        run: npm run typecheck
+
+      - name: Test scripts
+        run: npm test
+
       # The official validator tolerates malformed YAML frontmatter
       # (e.g. an unquoted `argument-hint: [x]`), so parse it strictly here.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Validate skill/agent frontmatter (strict YAML)
-        run: |
-          python -m pip install --quiet pyyaml
-          python scripts/check_frontmatter.py
+        run: node scripts/check-frontmatter.ts
 
       - name: Check token budget
-        run: python3 scripts/check_token_budget.py
+        run: node scripts/check-token-budget.ts
 
-      - name: Check local Markdown links
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: --offline --no-progress './**/*.md'
-          fail: true
+      - name: Fail if the link check failed
+        if: always() && steps.links.outcome == 'failure'
+        run: |
+          echo "Markdown link check failed (see the lychee step above)."
+          exit 1

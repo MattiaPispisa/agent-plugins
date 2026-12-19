@@ -1,0 +1,16 @@
+{
+  "claude_version": "2.1.319",
+  "plugins": {
+    "agentic-workflow": {
+      "always_on": 510,
+      "on_invoke": {
+        "blueprint": 4070,
+        "execute-plan": 3190,
+        "orchestrate": 1080,
+        "explorer": 390,
+        "researcher": 290,
+        "worker": 440
+      }
+    }
+  }
+}

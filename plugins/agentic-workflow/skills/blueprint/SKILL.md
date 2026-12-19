@@ -16,7 +16,9 @@ Request: $ARGUMENTS
 
 Your output is **one plan file** that a fresh session with no memory of this
 conversation can execute step by step. You do not execute the work here: no
-code edits outside the plan file, no commits of the work itself.
+code edits outside the plan file, no commits of the work itself. Sole
+exception: `.claude/agentic-workflow.md`, once the user agrees (*Save the
+project defaults*).
 
 Why this shape: every later step is run by agents that start cold. Anything
 that lives only in this conversation — an answer the user gave, a constraint
@@ -178,7 +180,11 @@ at a time, each with a recommended default derived from the context. The
 doubt needs a conversation*. Read
 `${CLAUDE_SKILL_DIR}/references/execution-rules.md` now: it lists
 the rules to settle, the defaults, and where to look in the project for better
-defaults. In short:
+defaults. If `.claude/agentic-workflow.md` exists, read it and propose the
+rules it defines, adapted per `execution-rules.md` § 1, in **one**
+question (confirm (Recommended) / customise some / "discuss"); ask the rest
+one at a time.
+In short:
 
 1. **Agent management** — default: the main session doesn't do the work; for
    each step it spawns a subagent, then validates and moves on. When at
@@ -227,6 +233,7 @@ If the user's request already states a rule, record it and don't ask again.
      "not used" — a tier the mapping defines (`strong` for orchestrate
      steps unless the user chose otherwise); concrete model names appear
      only in the tier mapping, not in steps, Decisions or other rules;
+   - project defaults are explicit values in the plan, not a pointer;
    - doubts: nothing still decided "by assumption" that the user should own
      (small plans: see `${CLAUDE_SKILL_DIR}/references/small-tasks.md` § 5).
 2. **Fresh review.** For a standard plan, run the parallel review of
@@ -246,12 +253,21 @@ so — the goal itself may need splitting.
 
 **Small:** see `${CLAUDE_SKILL_DIR}/references/small-tasks.md` § 5.
 
+### Save the project defaults
+
+Once the plan is `ready` (both sizes), ask one question. No
+`.claude/agentic-workflow.md`: save the agreed rules there (save / not now
+/ "discuss")? It exists and the plan's rules differ: update it, or keep
+them for this plan only (Recommended: deviations depend on the task)? Write
+per the save rules of `execution-rules.md` § 1, from
+`${CLAUDE_SKILL_DIR}/templates/project-defaults-template.md`.
+
 ## Phase 7 — Hand off
 
 Report briefly: the plan path, the size, the steps in one line each with
 their tier (marking those that run via `/agentic-workflow:orchestrate`), the
-execution rules agreed, the decisions taken as defaults (small), and how to
-start:
+execution rules agreed, the decisions taken as defaults (small), whether
+the project defaults were saved (not committed), and how to start:
 
 ```
 /agentic-workflow:execute-plan <plan path>

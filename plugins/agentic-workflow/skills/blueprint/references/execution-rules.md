@@ -5,6 +5,9 @@ executor (usually the `execute-plan` skill, in a fresh session) follows these
 rules literally. Settle each rule below with the user, **one question at a
 time**, recommended option first. Each question offers the "discuss" option
 and follows *When a doubt needs a conversation* in Phase 3 of `SKILL.md`.
+Exception (standard tasks): the rules defined in the project defaults file
+(§ 1) are confirmed together in one question, and only the others are asked
+one at a time.
 
 For a **small** task (Phase 2b of `SKILL.md`), the same rules and defaults
 apply, but they are proposed together in a single question and only the ones
@@ -29,10 +32,13 @@ rule (§ 9) always applies.
 
 The defaults below are fallbacks. Before asking, look for better ones in the
 context and the project, and recommend those instead (say where you found
-them):
+them). The project defaults file comes first and beats every other source;
+the user's explicit requests or stated limits (in the task or during the
+conversation, e.g. models they can't use, a budget) beat the file.
 
 | Look in | What it tells you |
 | --- | --- |
+| `.claude/agentic-workflow.md` (project defaults file) | the project's own defaults for the rules it defines |
 | `CLAUDE.md`, `CONTRIBUTING.md`, `README.md` | house rules: test/lint commands, commit conventions, branch/PR policy |
 | `package.json` scripts, `Makefile`, `justfile`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, `go.mod`… | the real test, lint, format, type-check, build commands |
 | `.github/workflows/`, other CI config | what CI runs — the best proxy for "validated" |
@@ -40,6 +46,70 @@ them):
 | available skills and MCP servers (e.g. a browser MCP, `/code-review`) | extra validation tools worth proposing |
 | git state (branch, remote, protected branches) | whether commit / push / PR is possible |
 | `CLAUDE.md`, `.claude/settings.json`, the project's own agents (`.claude/agents/*.md`, `model:` / `effort:`), budget limits the user stated | preferred or available models, cost constraints (Rule 7) |
+
+### The project defaults file
+
+`.claude/agentic-workflow.md` in the project root holds the project's
+recommended values, one section per rule, titled by topic (Agent management,
+Step validation, Next step, Final validation, Plan file in git, Complex or
+delicate steps, Model tiers) plus optional Notes. An absent or empty section
+means the rule is not defined there; a section holding only HTML comments
+(e.g. the template's examples) counts as empty. Notes are context for
+proposing values (e.g. preferences, constraints), not a rule: they are not
+copied into the plan as a rule. Only blueprint reads the file;
+`execute-plan` and `orchestrate` never do, so every value goes into the plan
+as an explicit value — the plan never points to the file.
+
+The file has priority, but if a command or value in it no longer matches
+the project (e.g. a script missing from `package.json`, a CI command that
+changed), say so in the question and propose the current one.
+
+**Adapt each value to this task** before proposing it:
+- Complex or delicate steps: the file holds a policy (e.g. "always
+  orchestrate auth steps"); apply it to the drafted steps to get the
+  candidate list for Rule 6, still with a reason per step. In a small task,
+  a drafted step matching the policy is a complex or delicate step, so the
+  task fails the small criteria (Phase 2b of `SKILL.md`): re-size it to
+  standard (`small-tasks.md` § 2 Re-sizing) — unless the user kept `small`
+  by override (`small-tasks.md` § 1 Override): then keep it small and
+  settle Rule 6 for that step, as the Override section says.
+- Agent management: a preference for parallel groups applies only if the
+  conditions of Rule 1 hold; then propose concrete groups.
+- Model tiers: the file's table becomes the Rule 7 mapping; give each step
+  its tier as usual.
+- Other rules: use the value as written, with exact commands.
+- If a value can't apply to this task (e.g. parallel groups with no
+  independent steps, a small plan), say so in the question and propose
+  what applies instead.
+
+Propose all the adapted values in one question ("Using the project
+defaults: …"): confirm (recommended), customise some, or the "discuss"
+option. On "customise", ask which rules to change and settle them one at a
+time. Ask the rules the file doesn't define one at a time, as usual.
+
+**Save rules** (the save/update proposal in `SKILL.md`, between Phase 6 and
+Phase 7). Save only project-level rules: no step numbers, parallel groups
+or per-step checkpoints. Save complex or delicate steps as a policy (e.g.
+"orchestrate migration steps; human checkpoint after data migrations"),
+and parallel groups at most as a preference ("offer parallel groups when
+possible"). Write a new file starting from
+`templates/project-defaults-template.md` (relative to the blueprint skill
+folder), removing the example comments of the sections you fill and leaving
+the others empty.
+
+On update, compare at project level: turn the plan's agreed rules into
+what would be saved (the same transformation as above: policies and
+preferences, no step numbers or concrete groups) and compare that with the
+file. Rules the plan didn't settle or marked "not used" (e.g. Rule 6 in a
+small plan, Rule 7 when Rule 1 keeps all work in the main session) are not
+differences and never erase or empty the file's sections. Ask the update
+question only if a project-level value really differs, or the plan settled
+a rule the file lacks; it covers just those rules. Change those sections,
+adding the missing ones when the user agrees, and keep the rest of the
+file as it is. Blueprint writes the file but doesn't commit it: say so at
+hand-off so the user can commit it. If `.claude/` (or the file) is
+git-ignored in the project, say that too at hand-off: the file then won't
+be shared.
 
 ## 2. Rule 1 — Agent management
 
@@ -123,9 +193,10 @@ re-reading the original goal against the result.
 
 ## 6. Rule 5 — Plan file in git
 
-Ask every time (for a small task, as part of the single question);
-recommend "versioned" unless the project ignores `.claude/` or the user keeps
-plans private.
+Ask every time (for a small task, as part of the single question), unless
+the project defaults file (§ 1) defines it: then confirm it in the combined
+question. Recommend "versioned" unless the project ignores `.claude/` or
+the user keeps plans private.
 
 - **Versioned:** the plan file and its progress log are committed with each
   step, so anyone (or any machine) resuming knows where things stand.

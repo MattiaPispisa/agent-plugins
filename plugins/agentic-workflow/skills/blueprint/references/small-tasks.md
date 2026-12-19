@@ -43,7 +43,9 @@ user can see and change them at hand-off.
 
 Agree all the rules in **one** question instead of one per rule.
 Still look for project-specific defaults as `references/execution-rules.md`
-§ 1 describes, then show the full proposed set in the question (agent
+§ 1 describes — the project defaults file first: its values are the
+proposed set, and the question says which come from the file — then show
+the full proposed set in the question (agent
 management, step validation with exact commands, next step, final
 validation, plan file in git, and model tiers with each step's tier unless
 Rule 1 keeps all the work in the main session). Rule 6 is not part of it:
@@ -70,4 +72,5 @@ Run the self review and the fresh review once. Fix in the plan what needs no new
 information and don't review again for those fixes. Run this phase again
 only if a finding needed the user's input (back to `SKILL.md` Phase 3 or 4),
 since the answer may have changed the steps; the three-round limit of
-`SKILL.md` Phase 6 applies. Then set the status to `ready`.
+`SKILL.md` Phase 6 applies. Then set the status to `ready` and go on with
+*Save the project defaults* in `SKILL.md`, before Phase 7.

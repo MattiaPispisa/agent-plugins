@@ -58,9 +58,15 @@ one at a time, as `SKILL.md` Phase 4 describes.
 In the self review, Decisions marked "default" (small) are not findings
 unless they would change the steps: the user reviews them at hand-off.
 
-Run the self review and the fresh review once. Tell the fresh
-reviewer that Decisions marked "default" are intentional and worth reporting
-only if they would change the steps. Fix in the plan what needs no new
+The fresh review uses a single reviewer instead of the parallel review:
+spawn `agentic-workflow:explorer` with only the plan path. Brief it to act
+as the future executor, read the plan (and the files it cites), and report
+ambiguities, missing information, contradictions, steps it couldn't execute
+as written, and any concrete model name outside the tier mapping. Tell it
+that Decisions marked "default" are intentional and worth reporting only if
+they would change the steps. Treat its report as input, not verdict.
+
+Run the self review and the fresh review once. Fix in the plan what needs no new
 information and don't review again for those fixes. Run this phase again
 only if a finding needed the user's input (back to `SKILL.md` Phase 3 or 4),
 since the answer may have changed the steps; the three-round limit of

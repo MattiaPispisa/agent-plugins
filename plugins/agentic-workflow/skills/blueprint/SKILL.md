@@ -74,7 +74,10 @@ anything:
 - Explore the relevant code grep-first (narrow with Grep/Glob, read only what
   matters). For a large or unfamiliar area, delegate exploration to
   the `agentic-workflow:explorer` subagent; for external docs, to
-  `agentic-workflow:researcher`. Give them self-contained briefs.
+  `agentic-workflow:researcher`. Give them self-contained briefs. When the
+  area touches several independent modules or folders, run the parallel
+  exploration of `${CLAUDE_PLUGIN_ROOT}/references/parallel-review.md`
+  (Use B) instead of a single explorer.
 - Work out what "done" means, what is in and out of scope, the constraints,
   and the risks.
 
@@ -226,16 +229,18 @@ If the user's request already states a rule, record it and don't ask again.
      only in the tier mapping, not in steps, Decisions or other rules;
    - doubts: nothing still decided "by assumption" that the user should own
      (small plans: see `${CLAUDE_SKILL_DIR}/references/small-tasks.md` § 5).
-2. **Fresh review.** Spawn `agentic-workflow:explorer` with only the plan
-   path. Brief it to act as the future executor, read the plan (and the files
-   it cites), and report ambiguities, missing information, contradictions,
-   steps it couldn't execute as written, and any concrete model name outside
-   the tier mapping. Treat its report as input, not verdict.
+2. **Fresh review.** For a standard plan, run the parallel review of
+   `${CLAUDE_PLUGIN_ROOT}/references/parallel-review.md` (Use A): 3
+   `agentic-workflow:explorer` agents, each given the plan path, its angle
+   and the Finding schema; then merge per the reference. Treat the findings
+   as input, not verdict (small plans:
+   `${CLAUDE_SKILL_DIR}/references/small-tasks.md` § 5).
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,
    update the plan, and run this phase again.
 
-Leave the loop only when both reviews come back clean; then set the status to
+Leave the loop only when both reviews come back clean (for a standard plan,
+the fresh review is clean as the reference defines it); then set the status to
 `ready`. If three rounds pass and new doubts keep appearing, tell the user
 so — the goal itself may need splitting.
 

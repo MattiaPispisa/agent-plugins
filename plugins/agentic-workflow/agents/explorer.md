@@ -26,7 +26,8 @@ Rules:
 - If the brief is ambiguous, make the most reasonable reading and say so —
   don't ask a question back, you have no way to receive an answer.
 
-Report format (always, no matter what you found):
+Report format (always, no matter what you found, unless the brief gives an
+explicit output schema; then use the brief's schema instead):
 1. **Answer** — one or two sentences, direct.
 2. **Evidence** — file:line references for every claim.
 3. **Gaps** — anything you couldn't confirm or didn't have time to check.

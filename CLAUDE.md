@@ -31,6 +31,7 @@ Run `scripts/check-all.sh` before pushing. It runs every check even if one fails
 
 ## Skill conventions
 - Files inside a skill: `${CLAUDE_SKILL_DIR}/...`.
+- Files shared between skills live in `plugins/<name>/references/` and are referenced as `${CLAUDE_PLUGIN_ROOT}/references/...`.
 - Always namespace commands and agents: `/agentic-workflow:blueprint`, `agentic-workflow:explorer`.
 - Concrete model names appear only in the tier mapping tables.
 - Rarely used parts go in `references/`, loaded only when needed.

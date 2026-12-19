@@ -259,7 +259,8 @@ so — the goal itself may need splitting.
 Once the plan is `ready` (both sizes), ask one question. No
 `.claude/agentic-workflow.md`: save the agreed rules there (save
 (Recommended) / not now / "discuss")? It exists and the plan's rules
-differ: update it, or keep them for this plan only (Recommended: deviations
+differ from it or settle rules it lacks (per `execution-rules.md` § 1):
+update it, or keep them for this plan only (Recommended: deviations
 depend on the task)? Write
 per the save rules of `execution-rules.md` § 1, from
 `${CLAUDE_SKILL_DIR}/templates/project-defaults-template.md`.

@@ -66,7 +66,9 @@ For each step, from the next one onwards:
 
    If rule 2 asks for test-first (red-green) for this step (as rule 2 words
    it), every subagent brief for it, whatever the Mode, says so and asks
-   for the red output and then the green one in the report.
+   for the red output and then the green one in the report. A step you do
+   yourself (rule 1) you work red-green too, keeping both outputs as the
+   evidence for point 2.
 
    **Tier** (rule 7, model tiers): every subagent you spawn for a step —
    including one sent to fix a failed validation — gets the `model` and
@@ -92,9 +94,11 @@ For each step, from the next one onwards:
    with the same `model` and `effort` as the step's subagent (none if the plan
    has no model-tiers rule). For missing red evidence, tell it to reproduce
    red on the pre-step state without touching the working tree: in
-   `git worktree add --detach <tmp dir> HEAD` (pre-step if earlier steps
-   are committed), prepared like the test environment (worktree setup or
-   install command), copy in the step's test files and the fixtures/helpers
+   `git worktree add --detach <tmp dir> HEAD` (`<tmp dir>` outside the
+   repository, e.g. a system temp dir; pre-step if earlier steps are
+   committed), prepared like the test environment (worktree setup or
+   install command, plus git-ignored files the tests need, e.g. `.env`),
+   copy in the step's test files and the fixtures/helpers
    they need, show it fails for the expected reason, then
    `git worktree remove --force <tmp dir>`; green is the normal suite in the
    working tree. If that can't give a meaningful red run (e.g. earlier steps

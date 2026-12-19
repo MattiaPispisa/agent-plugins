@@ -6,10 +6,10 @@
       "on_invoke": {
         "blueprint": 3410,
         "execute-plan": 1870,
-        "orchestrate": 1080,
+        "orchestrate": 1320,
         "explorer": 390,
         "researcher": 290,
-        "worker": 440
+        "worker": 500
       }
     }
   }

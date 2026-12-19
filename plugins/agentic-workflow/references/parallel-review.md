@@ -1,7 +1,9 @@
 # Parallel review and exploration
 
 Read by blueprint (Phase 2 for parallel exploration, Phase 6 for the
-parallel review of standard plans) and by orchestrate, when they say so.
+parallel review of standard plans) and by orchestrate (Use C), when they
+say so. Paths in this file are relative to the plugin root (the parent of
+this file's `references/` folder).
 
 ## Common rules
 
@@ -58,8 +60,10 @@ for risks), and reads the plan and the files it cites:
   match the plan;
 - **risks**: irreversible actions, missing checkpoints, order and
   dependencies, parallel group conditions, failure handling (give this
-  reviewer the path of blueprint's `references/execution-rules.md` for the
-  parallel group conditions);
+  reviewer the absolute path of
+  `skills/blueprint/references/execution-rules.md` for the parallel group
+  conditions (the plugin root is the parent of the folder this file was
+  read from));
 - **coverage**: goal and steps match: the whole scope is covered and nothing
   is out of scope; Decisions are reflected in the steps; no contradictions
   between Decisions, rules and steps; concrete model names appear only in
@@ -75,4 +79,28 @@ merge.
 
 ## Use C — orchestrate
 
-<!-- Use C: defined by the orchestrate step (Step 5) -->
+- **Parallel delegation:** when there are **≥ 5 homogeneous subtasks**
+  (same kind of work on different items, e.g. the same check on many
+  files), delegate them in parallel with the same brief template and the
+  same output schema, in batches of at most 8 agents per message.
+  `agentic-workflow:explorer` and `agentic-workflow:researcher` run in
+  parallel without the worker conditions below (the 8-per-message cap
+  still applies). `agentic-workflow:worker` runs in parallel only if their
+  files are disjoint **and** the brief forbids tests, builds and commands
+  that write shared state (only checks limited to their own files, e.g.
+  linting that file) and limits each worker to its listed files (if it
+  needs to change any other file, it stops and reports instead); the main
+  session runs the full suite once in orchestrate § 4. Otherwise delegate
+  workers one after another.
+- **Adversarial verification:** for delicate results (irreversible or
+  risky, as in Rule 6 of `skills/blueprint/references/execution-rules.md`)
+  or when the task asks for it: 2–3 read-only `agentic-workflow:explorer`
+  agents, each with one angle (correctness, edge cases, regressions), try
+  to refute the result and report in the Finding schema; merge per the
+  Merge rules. In orchestrate a finding with `needs user: yes` is not a
+  blueprint question: stop and report the fork to whoever invoked
+  orchestrate (the user, or `execute-plan` for a plan step). It adds to
+  the main session's own verification in orchestrate § 4, never replaces
+  it.
+- On a plan step whose plan has a model-tiers rule, all these agents get
+  the `model` and `effort` of the step's tier; otherwise pass neither.

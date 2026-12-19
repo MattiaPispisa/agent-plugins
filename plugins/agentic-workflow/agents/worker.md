@@ -23,7 +23,10 @@ Rules:
   unrelated code.
 - After editing, verify: run the test suite / build / linter relevant to
   what you touched. If none exists for this change, say so explicitly
-  rather than skipping verification silently.
+  rather than skipping verification silently. If the brief limits
+  verification (e.g. no tests or builds because other workers run in
+  parallel), the brief wins: run only the allowed checks and state in the
+  report what you did not run and why.
 - If you hit a decision the brief didn't cover and it's reversible, make
   the reasonable call and note it. If it's not reversible or changes scope,
   stop and report the fork instead of guessing.

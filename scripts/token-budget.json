@@ -5,26 +5,26 @@
       "always_on": 510,
       "on_invoke": {
         "blueprint": 3850,
-        "execute-plan": 2090,
-        "orchestrate": 1540,
+        "execute-plan": 2200,
+        "orchestrate": 1210,
         "explorer": 410,
         "researcher": 290,
         "worker": 630
       },
       "files": {
-        "references/parallel-review.md": 1540,
-        "references/test-first.md": 610,
+        "references/parallel-review.md": 1650,
+        "references/test-first.md": 630,
         "skills/blueprint/references/discussion.md": 310,
-        "skills/blueprint/references/execution-rules.md": 4290,
-        "skills/blueprint/references/parallel-steps.md": 710,
+        "skills/blueprint/references/execution-rules.md": 2860,
+        "skills/blueprint/references/parallel-steps.md": 770,
         "skills/blueprint/references/project-defaults.md": 1210,
-        "skills/blueprint/references/small-tasks.md": 1060,
+        "skills/blueprint/references/small-tasks.md": 1100,
         "skills/blueprint/templates/plan-template-small.md": 940,
         "skills/blueprint/templates/plan-template.md": 1100,
         "skills/blueprint/templates/project-defaults-template.md": 500,
-        "skills/execute-plan/references/orchestrate-steps.md": 260,
+        "skills/execute-plan/references/orchestrate-steps.md": 220,
         "skills/execute-plan/references/parallel-groups.md": 1430,
-        "skills/orchestrate/references/plan-step.md": 480
+        "skills/orchestrate/references/plan-step.md": 440
       }
     }
   }

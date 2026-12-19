@@ -16,7 +16,7 @@ flowchart TD
     D --> E["Clarify doubts, one question at a time"]
     E --> F["Agree execution rules<br/>(project defaults confirmed in one question)"]
     F --> G["Write the plan, with a tier per step"]
-    G --> H["Self review + fresh review<br/>(3 parallel reviewers; 1 for small plans)"]
+    G --> H["Self review + fresh review<br/>(standard: 3 parallel reviewers, then a delta review by 1 in later rounds;<br/>small: 1 reviewer)"]
     H -- "needs your input" --> E
     H -- clean --> I["Offer to save the project defaults"]
     I --> J["Hand off to /agentic-workflow:execute-plan"]
@@ -24,7 +24,7 @@ flowchart TD
 
 ## /agentic-workflow:execute-plan
 
-Optional: runs a plan step by step, one subagent per step on the step's model tier, then validates each step itself (test-first, red-green, if the plan asks for it).
+Optional: runs a plan step by step, one subagent per step on the step's model tier, with a self-contained brief (the step plus the Decisions and Key facts it cites), so workers don't read the whole plan, then validates each step itself (test-first, red-green, if the plan asks for it).
 Moves on as the plan says (commit, PR, stop for review) and keeps the progress log, so work can resume at any time.
 Independent steps can run in parallel git worktrees; complex or delicate steps go through `/agentic-workflow:orchestrate`.
 

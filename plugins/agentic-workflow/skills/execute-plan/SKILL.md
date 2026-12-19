@@ -64,6 +64,10 @@ For each step, from the next one onwards:
      When that file says to run a step sequentially, run it with the bullets
      above, without `isolation`. Never run steps in parallel otherwise.
 
+   If rule 2 asks for test-first (red-green) for this step (as rule 2 words
+   it), every subagent brief for it, whatever the Mode, says so and asks
+   for the red output and then the green one in the report.
+
    **Tier** (rule 7, model tiers): every subagent you spawn for a step —
    including one sent to fix a failed validation — gets the `model` and
    `effort` that the plan's model-tiers rule maps the step's **Tier** to. A
@@ -73,19 +77,26 @@ For each step, from the next one onwards:
    own defaults apply. Work the main session does itself runs on the
    session's model.
 2. **Validate independently** (rule 2): run the validation commands yourself,
-   re-read the changed files, check every "done when" item. A subagent's
-   "all tests pass" is a claim to verify, not evidence. If the step ran via
-   `/agentic-workflow:orchestrate` in this session, its verification already
-   covers what it ran — only run remaining rule 2 checks it did not cover. If
-   the step has an `after` **human checkpoint**, stop after validation and
-   wait for the user's go-ahead before committing or moving on.
-3. **If validation fails**, send the failure details back to a subagent to
-   fix, with the same `model` and `effort` as the step's subagent (none if
-   the plan has no model-tiers rule). If the same failure happens twice —
-   including when `worker` already stopped after hitting the same error
-   twice internally — follow rule 6 failure handling: stop, mark the step
-   `blocked` in the progress log with what was tried, and report to the
-   user.
+   re-read the changed files, check every "done when" item. A subagent's "all
+   tests pass" is a claim to verify, not evidence. If rule 2 asks for test-first
+   (red-green) for this step, a report without the "red" evidence is a
+   validation failure (point 3). Check that the red output fails for the
+   expected reason (the behaviour or symbol under test is missing, not a
+   typo or a broken test setup), that the test exists and that it now passes.
+   If the step ran via `/agentic-workflow:orchestrate` in this session, its
+   verification already covers what it ran (its § 4 check of the red evidence
+   counts; don't ask for it again in its report) — only run remaining rule 2
+   checks it did not cover. If the step has an `after` **human checkpoint**, stop after
+   validation and wait for the user's go-ahead before committing or moving on.
+3. **If validation fails**, send the failure details back to a subagent to fix,
+   with the same `model` and `effort` as the step's subagent (none if the plan
+   has no model-tiers rule). For missing red evidence, tell it to stash
+   the step's non-test changes (`git stash push -- <non-test files>`), run the
+   test to show it fails for the expected reason, then `git stash pop` and
+   show it passes. If the same failure happens twice — including when `worker` already
+   stopped after hitting the same error twice internally — follow rule 6 failure
+   handling: stop, mark the step `blocked` in the progress log with what was
+   tried, and report to the user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
    status, `Commit / ref`, notes worth keeping (decisions made inside the
    reversible margin, caveats), the **Next step** line, and a dated line in

@@ -67,6 +67,11 @@ share no context with you or each other, so every brief must include:
 2. Exact file paths / URLs already known — don't make it rediscover them.
 3. What to hand back: a short report, not a narrated log.
 
+If the plan (or the task) asks for test-first (red-green), worker briefs
+include it and ask for the red output, then the green one. Such workers
+run tests, so delegate them one after another, never as parallel workers
+(Use C), even with ≥ 5 homogeneous subtasks.
+
 When you search yourself, grep first: narrow with `Grep`/`Glob`, then `Read`
 only the range that matters.
 
@@ -81,7 +86,9 @@ the blocker to the user with those specifics.
 Do not relay subagent self-reports as-is. Independently check: re-read
 changed files, re-run tests/build, or re-verify research claims against
 the primary source. This is where you catch a subagent that reported
-success incorrectly.
+success incorrectly. If test-first (red-green) was asked, check the red
+output in the report (it fails for the expected reason: the behaviour
+or symbol under test is missing, not a typo or a broken test setup), that the test exists, and that it now passes.
 
 For delicate results (irreversible or risky) or when the task asks for it,
 also run the adversarial verification (Use C of the reference above). It

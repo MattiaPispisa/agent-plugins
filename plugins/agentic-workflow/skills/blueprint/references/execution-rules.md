@@ -173,6 +173,18 @@ Typical additions the user may ask for: linter / formatter / type-check,
 build, manual or browser checks through an MCP (e.g. "validation also uses
 mcp-chrome"), screenshots, a `/code-review` pass.
 
+Alternative: **test-first (red-green)**. Recommend it when the project has a
+test runner and the step changes behaviour (not for docs or config). The worker
+writes the test first, runs it, confirms it fails for the expected reason (the
+behaviour or symbol under test is missing, not a typo or a broken test setup)
+and reports that output; then it implements until the test passes and reports
+the green output. The main session's validation
+checks the "red" evidence in the report, that the test exists, and that it now
+passes along with the suite. With parallel groups (Rule 1), the worktree setup
+must make the test runner work in each worktree (e.g. install dependencies). In
+the plan it goes in the "Step validation" rule, e.g. "test-first (red-green) for
+steps that change behaviour; then `npm test`".
+
 Write the exact commands in the plan when you know them.
 
 ## 4. Rule 3 — Moving to the next step

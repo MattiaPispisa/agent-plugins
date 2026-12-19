@@ -27,6 +27,13 @@ Rules:
   verification (e.g. no tests or builds because other workers run in
   parallel), the brief wins: run only the allowed checks and state in the
   report what you did not run and why.
+- If the brief asks for test-first (red-green), follow that order: write the
+  test, run it and see it fail for the expected reason (the behaviour or
+  symbol under test is missing, not a typo or a broken test setup), then
+  implement until it passes. Report in **Verification** the red output
+  (with the failure reason) and then the green one. If you can't get a meaningful failure before the
+  change, or the brief also forbids running tests, stop and report it
+  instead of choosing.
 - If you hit a decision the brief didn't cover and it's reversible, make
   the reasonable call and note it. If it's not reversible or changes scope,
   stop and report the fork instead of guessing.

@@ -5,11 +5,11 @@
       "always_on": 510,
       "on_invoke": {
         "blueprint": 3410,
-        "execute-plan": 1870,
+        "execute-plan": 2090,
         "orchestrate": 1320,
         "explorer": 390,
         "researcher": 290,
-        "worker": 500
+        "worker": 590
       }
     }
   }

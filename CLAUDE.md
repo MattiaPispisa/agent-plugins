@@ -35,7 +35,7 @@ Pure logic lives in `scripts/lib/` (`frontmatter.ts`, `plugin-details.ts`, `ref-
 - Update it deliberately and say so in the commit. Never raise it just to make CI green.
 
 ## Skill conventions
-- Files inside a skill: in a SKILL.md citing several internal files, `${CLAUDE_SKILL_DIR}` appears only once, in a line defining a prefix (`SKILL_DIR` = `${CLAUDE_SKILL_DIR}`); paths are then written `SKILL_DIR/...`. The same line says to expand the prefix to the absolute path when passing a path to a subagent or writing it in a plan. `$ARGUMENTS` appears only once; the rest of the text says "the request above".
+- Files inside a skill: in a SKILL.md citing several internal files, `${CLAUDE_SKILL_DIR}` appears only once, in a line defining a prefix named per skill (`<SKILL>_DIR` = `${CLAUDE_SKILL_DIR}`, e.g. `BLUEPRINT_DIR`; unique across the plugin's skills, because skills can run in the same session and one skill's prefix would shadow another's); paths are then written `<SKILL>_DIR/...`. The same line says to expand the prefix to the absolute path when passing a path to a subagent or writing it in a plan. `$ARGUMENTS` appears only once; the rest of the text says "the request above".
 - Files shared between skills live in `plugins/<name>/references/`. In a SKILL.md citing several internal files (skill or shared), `PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` is defined once on the same prefix line and paths are written `PLUGIN_ROOT/references/...`; otherwise `${CLAUDE_PLUGIN_ROOT}/references/...` inline is fine.
 - Always namespace commands and agents: `/agentic-workflow:blueprint`, `agentic-workflow:explorer`.
 - Concrete model names appear only in the tier mapping tables.

@@ -8,7 +8,7 @@ effort: high
 
 Task: $ARGUMENTS
 
-Paths: `SKILL_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
+Paths: `ORCHESTRATE_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
 `${CLAUDE_PLUGIN_ROOT}`. When you pass a path to a subagent or write it in a
 plan, expand the prefix to the absolute path.
 
@@ -16,7 +16,7 @@ Follow this sequence. Do not skip steps even if a step feels unnecessary for
 a small task — say why you're skipping it instead of silently omitting it.
 
 If the task points at a plan file and a step, read
-`SKILL_DIR/references/plan-step.md` first.
+`ORCHESTRATE_DIR/references/plan-step.md` first.
 
 ## 0. Load shared context
 If `CONTEXT.md` exists at the repo root, read it before planning and reuse

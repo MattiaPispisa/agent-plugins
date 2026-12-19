@@ -2,30 +2,28 @@ import { globSync } from "node:fs";
 
 const PATTERNS = ["references/*.md", "skills/*/references/*.md", "skills/*/templates/*.md"];
 
-/** Files of a plugin folder to measure, as paths relative to it, sorted. */
-export function listMeasuredFiles(pluginDir: string): string[] {
+/** Paths matching `patterns` under `cwd`, relative to it with `/` separators (unsorted, unique). */
+function globRel(patterns: string[], cwd: string): Set<string> {
   const out = new Set<string>();
-  for (const p of PATTERNS) {
-    for (const f of globSync(p, { cwd: pluginDir })) {
+  for (const p of patterns) {
+    for (const f of globSync(p, { cwd })) {
       out.add(f.split("\\").join("/"));
     }
   }
-  return [...out].sort();
+  return out;
+}
+
+/** Files of a plugin folder to measure, as paths relative to it, sorted. */
+export function listMeasuredFiles(pluginDir: string): string[] {
+  return [...globRel(PATTERNS, pluginDir)].sort();
 }
 
 /** `.md` files in a `references/` or `templates/` folder at any depth not in `measured` (from `listMeasuredFiles`), sorted. */
 export function listUnmeasuredFiles(pluginDir: string, measuredFiles: string[]): string[] {
   const measured = new Set(measuredFiles);
-  const out = new Set<string>();
-  for (const p of ["**/references/**/*.md", "**/templates/**/*.md"]) {
-    for (const f of globSync(p, { cwd: pluginDir })) {
-      const rel = f.split("\\").join("/");
-      if (!measured.has(rel)) {
-        out.add(rel);
-      }
-    }
-  }
-  return [...out].sort();
+  return [...globRel(["**/references/**/*.md", "**/templates/**/*.md"], pluginDir)]
+    .filter((f) => !measured.has(f))
+    .sort();
 }
 
 /** Unique fake skill name per file (`f001`, `f002`, ...; fixed width so the wrapper length is stable) and the reverse map. */

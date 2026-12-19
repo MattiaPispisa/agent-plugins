@@ -38,16 +38,20 @@ test("validateBudget accepts a valid file", () => {
 });
 
 test("validateBudget rejects invalid files", () => {
+  const v = { claude_version: "1.0.0" };
   const cases: [unknown, RegExp][] = [
     [[], /must be a JSON object/],
     [null, /must be a JSON object/],
-    [{ plugins: [] }, /'plugins' must be an object/],
-    [{ plugins: { p: 1 } }, /plugins\.p must be an object/],
-    [{ plugins: { p: { always_on: "10" } } }, /plugins\.p\.always_on must be a number/],
-    [{ plugins: { p: { on_invoke: [] } } }, /plugins\.p\.on_invoke must be an object/],
-    [{ plugins: { p: { on_invoke: { s: "x" } } } }, /plugins\.p\.on_invoke\.s must be a number/],
-    [{ plugins: { p: { files: "x" } } }, /plugins\.p\.files must be an object/],
-    [{ plugins: { p: { files: { "a.md": null } } } }, /plugins\.p\.files\.a\.md must be a number/],
+    [{}, /'claude_version' must be a non-empty string/],
+    [{ claude_version: "" }, /'claude_version' must be a non-empty string/],
+    [{ claude_version: 1 }, /'claude_version' must be a non-empty string/],
+    [{ ...v, plugins: [] }, /'plugins' must be an object/],
+    [{ ...v, plugins: { p: 1 } }, /plugins\.p must be an object/],
+    [{ ...v, plugins: { p: { always_on: "10" } } }, /plugins\.p\.always_on must be a number/],
+    [{ ...v, plugins: { p: { on_invoke: [] } } }, /plugins\.p\.on_invoke must be an object/],
+    [{ ...v, plugins: { p: { on_invoke: { s: "x" } } } }, /plugins\.p\.on_invoke\.s must be a number/],
+    [{ ...v, plugins: { p: { files: "x" } } }, /plugins\.p\.files must be an object/],
+    [{ ...v, plugins: { p: { files: { "a.md": null } } } }, /plugins\.p\.files\.a\.md must be a number/],
   ];
   for (const [raw, re] of cases) {
     assert.throws(() => validateBudget(raw), re);

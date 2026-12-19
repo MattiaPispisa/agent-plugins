@@ -8,7 +8,7 @@ argument-hint: "[plan-file]"
 
 Plan: $ARGUMENTS
 
-Paths: `SKILL_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
+Paths: `EXECUTE_PLAN_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
 `${CLAUDE_PLUGIN_ROOT}`. When you pass a path to a subagent or write it in a
 plan, expand the prefix to the absolute path.
 
@@ -33,7 +33,7 @@ user — knows exactly which step is done and which comes next.
 3. From the **Progress log**, find the next step (first one not `done` or
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on. If a parallel group is left `in progress` or
-   `blocked`, read `SKILL_DIR/references/parallel-groups.md` now;
+   `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` now;
    the group resumes as its point 5 describes.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
@@ -45,7 +45,7 @@ user — knows exactly which step is done and which comes next.
    - if rule 2 asks for test-first (red-green) for any remaining step, read
      `PLUGIN_ROOT/references/test-first.md` now;
    - if any remaining step has Mode `/agentic-workflow:orchestrate`, read
-     `SKILL_DIR/references/orchestrate-steps.md` now.
+     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` now.
 
 ## 3. Run each step
 
@@ -58,13 +58,13 @@ For each step, from the next one onwards:
    - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
      available, else a general-purpose one) with the step brief (below).
    - Mode `/agentic-workflow:orchestrate`: follow
-     `SKILL_DIR/references/orchestrate-steps.md` (invoke, and what its
+     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (invoke, and what its
      verification covers; read it now if you haven't).
    - No **Mode** field (small plans): run the step as rule 1 says; any
      subagent it spawns gets the step brief (below). A missing **Human
      checkpoint** field means no checkpoint.
    - Steps in a parallel group (rule 1): run the group as *Parallel groups*
-     below and `SKILL_DIR/references/parallel-groups.md` describe.
+     below and `EXECUTE_PLAN_DIR/references/parallel-groups.md` describe.
      When that file says to run a step sequentially, run it with the bullets
      above, without `isolation`. Never run steps in parallel otherwise.
 
@@ -72,7 +72,8 @@ For each step, from the next one onwards:
    from the step: goal, files, instructions, done-when, validation, and the
    full text of the Decisions and Key facts cited in its **Refs**, including
    IDs added during execution (a plan without Refs: the decisions and Key
-   facts that apply). If the step's Validation or Instructions cite an
+   facts that apply), and the plan's out-of-scope list (Scope section, one
+   line). If the step's Validation or Instructions cite an
    execution rule (e.g. "rule 2"), include that rule's text (e.g. the
    validation commands). Pass the plan path with the rule
    "open it only if the brief leaves a doubt, and read only the section you
@@ -97,7 +98,7 @@ For each step, from the next one onwards:
    test-first (red-green) for this step, check the red evidence as the
    execute-plan section of `PLUGIN_ROOT/references/test-first.md` says (read
    it now if you haven't). A step run via orchestrate: see
-   `SKILL_DIR/references/orchestrate-steps.md` (read it now if you haven't).
+   `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (read it now if you haven't).
    If the step has an `after` **human checkpoint**, stop after validation and
    wait for the user's go-ahead before committing or moving on.
 3. **If validation fails**, send the failure details back to a subagent to
@@ -138,7 +139,7 @@ Any other wording about parallel steps (plans written before 1.1.0): run
 those steps sequentially and say so.
 
 When the next step belongs to a parallel group, or a group is `in progress`
-or `blocked`, read `SKILL_DIR/references/parallel-groups.md` and
+or `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` and
 follow it instead of § 3 points 1–4: from its point 1 if all the group's
 steps are `todo`, from its point 5 if any is `in progress` or `blocked`.
 

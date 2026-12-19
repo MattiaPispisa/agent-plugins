@@ -8,7 +8,7 @@ export function compareBudgets(
   let failed = false;
   for (const k of Object.keys(measured).sort()) {
     const val = measured[k]!;
-    const b = budgets !== undefined && Object.hasOwn(budgets, k) ? budgets[k]! : undefined;
+    const b = own(budgets, k);
     let status = "ok";
     if (b === undefined) {
       status = "FAIL (no budget)";
@@ -33,7 +33,7 @@ export interface PluginBudget {
   files?: Record<string, number>;
 }
 export interface Budget {
-  claude_version?: string;
+  claude_version: string;
   plugins?: Record<string, PluginBudget>;
 }
 
@@ -60,6 +60,9 @@ export function validateBudget(raw: unknown): Budget {
   if (!isObject(raw)) {
     throw new Error("must be a JSON object");
   }
+  if (typeof raw.claude_version !== "string" || raw.claude_version === "") {
+    throw new Error("'claude_version' must be a non-empty string");
+  }
   if (raw.plugins !== undefined) {
     if (!isObject(raw.plugins)) {
       throw new Error("'plugins' must be an object");
@@ -75,7 +78,7 @@ export function validateBudget(raw: unknown): Budget {
       checkNumberMap(pb.on_invoke, `plugins.${name}.on_invoke`);
     }
   }
-  return raw as Budget;
+  return raw as unknown as Budget;
 }
 
 /** `obj[key]` only if it is an own property. */

@@ -25,10 +25,10 @@ The step is your whole task:
 
 You read the plan, but the subagents don't need to. Each brief contains the
 full text of the Decisions and Key facts cited in the step's **Refs**, plus
-any Decision recorded later in the plan that affects the step, and the
-plan path only for a doubt: tell the subagent to open it only if the brief
-leaves a doubt, and to read only the section it needs. If the step's
-Validation or Instructions cite an execution rule (e.g. "rule 2"), include
+any Decision recorded later in the plan that affects the step, the plan's
+out-of-scope list (Scope section, one line), and the plan path only for a
+doubt: tell the subagent to open it only if the brief leaves a doubt, and to
+read only the section it needs. If the step's Validation or Instructions cite an execution rule (e.g. "rule 2"), include
 that rule's text (e.g. the validation commands). A plan whose
 steps have no **Refs** field (written before 1.3.0): put in the brief the decisions and
 Key facts that apply, as the plan's step and rules give them.

@@ -2,7 +2,7 @@
 
 Read by blueprint `SKILL.md` Phase 2b when the task is sized small or the
 size changes; it overrides `SKILL.md` Phases 3–7 where it says so.
-Paths in this file are relative to the blueprint skill folder (`SKILL_DIR`
+Paths in this file are relative to the blueprint skill folder (`BLUEPRINT_DIR`
 in `SKILL.md`); expand them to absolute paths when you pass them to a
 subagent or write them in a plan.
 

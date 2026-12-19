@@ -208,9 +208,10 @@ If the user's request already states a rule, record it and don't ask again.
 - **Structure**: copy `SKILL_DIR/templates/plan-template.md`
   (standard) or `SKILL_DIR/templates/plan-template-small.md`
   (small) and fill every section. Delete the template's guidance comments.
-- Each step's **Instructions** must be a self-contained brief for an agent with
-  no context: exact paths (relative to the repository root), decisions that
-  apply, what to hand back.
+- Each step's **Instructions** plus the Decisions and Key facts cited in its
+  **Refs** must form a self-contained brief for an agent with no context:
+  exact paths (relative to the repository root), what to hand back. Don't copy
+  the cited entries into the step.
 - Initialise the **Progress log** at the bottom: all steps `todo`, next step =
   Step 1. Keep the status `draft` until Phase 6 passes.
 
@@ -224,20 +225,23 @@ If the user's request already states a rule, record it and don't ask again.
      (consecutive, independent steps; no orchestrate step or human
      checkpoint; Rule 3 commits after every step; a standard plan);
    - executability: every step has instructions, "done when" and validation
-     an agent can act on without this conversation, and — unless Rule 7 is
-     "not used" — a tier the mapping defines (`strong` for orchestrate
+     an agent can act on without this conversation; every cited ID exists and
+     each step's Refs cite all the Decisions and Key facts its Instructions
+     rely on; and — unless Rule 7 is "not used" — a tier the mapping
+     defines (`strong` for orchestrate
      steps unless the user chose otherwise); concrete model names appear
      only in the tier mapping, not in steps, Decisions or other rules;
    - project defaults are explicit values in the plan, not a pointer;
    - doubts: nothing still decided "by assumption" that the user should own
      (small plans: see `SKILL_DIR/references/small-tasks.md` § 5).
 2. **Fresh review.** For a standard plan, run the parallel review of
-   `PLUGIN_ROOT/references/parallel-review.md` (Use A): 3
+   `PLUGIN_ROOT/references/parallel-review.md` (Use A). Round 1: 3
    `agentic-workflow:explorer` agents, each given the plan path, its angle
    and the Finding schema (the risks one also
    `SKILL_DIR/references/execution-rules.md`, plus
    `SKILL_DIR/references/parallel-steps.md` only when the plan's Rule 1
-   records parallel groups); expand the plan path and these
+   records parallel groups). From round 2, the delta review of Use A (one
+   explorer on the changed sections). Expand the plan path and the
    reference paths to absolute paths. Then merge per the reference. Treat
    the findings as input, not verdict (small plans:
    `SKILL_DIR/references/small-tasks.md` § 5).

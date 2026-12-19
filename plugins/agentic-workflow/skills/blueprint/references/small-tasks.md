@@ -68,9 +68,10 @@ The fresh review uses a single reviewer instead of the parallel review:
 spawn `agentic-workflow:explorer` with only the plan path. Brief it to act
 as the future executor, read the plan (and the files it cites), and report
 ambiguities, missing information, contradictions, steps it couldn't execute
-as written, and any concrete model name outside the tier mapping. Tell it
-that Decisions marked "default" are intentional and worth reporting only if
-they would change the steps. Treat its report as input, not verdict.
+as written, any cited Decision or Key fact ID that doesn't exist, any step
+whose Refs miss something its Instructions rely on, and any concrete model
+name outside the tier mapping. Tell it that Decisions marked "default" are
+intentional and worth reporting only if they would change the steps. Treat its report as input, not verdict.
 
 Run the self review and the fresh review once. Fix in the plan what needs no new
 information and don't review again for those fixes. Run this phase again

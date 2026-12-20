@@ -44,9 +44,10 @@ group, or a group is `in progress` or `blocked`; followed instead of
    For each step, with `<ref>` the commit recorded in its Notes:
    1. **Worker stopped** — it reported a decision the plan doesn't cover,
       or stopped after the same error twice: don't re-run it as is. An
-      uncovered decision: follow the rule at the top of `SKILL.md`, but once
-      the user has answered (recorded as that rule says), run the step
-      again as in point 3.4, without `isolation` — its worktree work is not
+      uncovered decision: follow the rule at the top of `SKILL.md`, but in every
+      case (the user answered, or that rule settled the choice without
+      asking: Decision missing from Refs, or implementation choice) run
+      the step again as in point 3.4, without `isolation` — its worktree work is not
       brought back. A stop after the same error twice: `SKILL.md` § 3
       point 3. If the answer affects other steps of the group that already
       ran in their worktrees without it, run those again as in point 3.4

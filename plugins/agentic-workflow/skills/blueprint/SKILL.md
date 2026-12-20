@@ -247,7 +247,9 @@ If the user's request already states a rule, record it and don't ask again.
    `BLUEPRINT_DIR/references/small-tasks.md` § 5).
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,
-   update the plan, and run this phase again.
+   update the plan, and run this phase again (after round 3, those findings
+   go into the three-round stop's question instead:
+   `BLUEPRINT_DIR/references/three-round-stop.md`).
 
 Leave the loop only when both reviews come back clean (for a standard plan,
 the fresh review is clean, or closed by wording-only fixes, as Use A

@@ -91,12 +91,11 @@ schema and the Merge rules apply unchanged.
 A round is clean when, after the merge, no finding requires a change.
 
 From round 2 the delta review runs only if the fixes made since the last
-fresh review (the self review's included) changed the structure: anything
-that changes what a step, Decision, Key fact, execution rule, parallel
-group or dependency says (the sections listed above). A fix is
-wording-only when it only rewords text without changing what any part of
-the plan says (Goal, Scope, any step field, Decision, Key fact, execution
-rule, parallel group, dependency); anything else is structural.
+fresh review (the self review's included) are structural, i.e. not
+wording-only as defined here. A fix is wording-only when it only
+rewords text without changing what any part of the plan says (Goal,
+Scope, any step field, Decision, Key fact, execution rule, parallel
+group, dependency); anything else is structural.
 Wording-only fixes are checked by the self review, with no delta review. A
 round whose fixes are all wording-only closes the loop, once the self
 review has checked them and if no finding still needs the user's input

@@ -37,7 +37,8 @@ Two rules hold for the whole run:
   attempt (§ 3 point 3), nor is a fix subagent that stopped on such a
   decision; fixes already spent on the step still count. For a step whose
   rule 2 asks for test-first (red-green), undo the partial changes so the
-  red evidence stays meaningful.
+  red evidence stays meaningful. If the subagent stops again on the same
+  choice after that, stop and ask the user.
 - **Before any stop** (blocker, checkpoint, question), the progress log
   already says where things stand.
 
@@ -141,7 +142,10 @@ For each step, from the next one onwards:
    default: if the plan's rule 6 (failure handling) sets another limit, use
    that one (plans written before 1.4.0 set none, so the default applies).
    Record each fix attempt spent in the step's **Notes** of the progress log
-   as it happens, so the count survives a stop or a new session.
+   as it happens, so the count survives a stop or a new session. When the
+   user resolves the blocker of a `blocked` step and the run resumes, the
+   step's count starts again (an uncovered decision answered mid-step does
+   not reset it, per the intro).
    Apply rule 6 (failure handling) as soon as the same failure happens twice
    (including when `worker` stopped after hitting the same error twice
    internally), or validation still fails after the last allowed fix, or

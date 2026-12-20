@@ -20,6 +20,8 @@ options:
   saying what the executor should do about it (e.g. the assumption
   taken); its ID goes into the Refs of every step it affects; the self
   review checks those entries and Refs first (no new fresh review) and
-  doesn't flag them again as doubts the user should own; then the status
+  doesn't flag them again as doubts the user should own; a problem it
+  finds in them is fixed before the status becomes `ready` (no new
+  round, no fresh review); then the status
   becomes `ready`;
 - plus the "discuss" option, like every Phase 3 question.

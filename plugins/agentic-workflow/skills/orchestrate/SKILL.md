@@ -47,8 +47,8 @@ the user before locking in the plan.
 ## 2. Delegate (subagents, medium reasoning)
 Dispatch subagent calls. Batch independent ones in parallel; parallel
 workers need disjoint files and a brief that forbids tests, builds and
-shared-state commands (Use C of the reference above), otherwise run them one
-after another. For ≥ 5 homogeneous subtasks follow Use C. Subagents
+shared-state commands (Use C of `parallel-review.md`), otherwise run them
+one after another. For ≥ 5 homogeneous subtasks follow Use C. Subagents
 share no context with you or each other, so every brief must include:
 1. The concrete goal and how you'll know it's done.
 2. Exact file paths / URLs already known — don't make it rediscover them.
@@ -79,7 +79,7 @@ orchestrate section of `PLUGIN_ROOT/references/test-first.md` says (read it
 now if you haven't), including what to do when red evidence is missing.
 
 For delicate results (irreversible or risky) or when the task asks for it,
-also run the adversarial verification (Use C of the reference above). It
+also run the adversarial verification (Use C of `parallel-review.md`). It
 adds to this step, never replaces it: you personally check every finding
 and still re-run tests and build yourself.
 

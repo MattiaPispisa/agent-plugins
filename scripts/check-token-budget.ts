@@ -31,15 +31,25 @@ function readJson(path: string): unknown {
   }
 }
 
+/** Run a command; die on a spawn error or a non-zero exit (signal reported if no status). */
+function runOrDie(args: string[], env: NodeJS.ProcessEnv, what: string) {
+  const res = run(args, env);
+  if (res.error) {
+    const code = (res.error as NodeJS.ErrnoException).code;
+    return die(code === "ENOENT" ? `'${args[0]}' CLI not found on PATH (${what})` : `cannot run ${what}: ${res.error.message}`);
+  }
+  if (res.status !== 0) {
+    return die(`${what} failed (exit ${res.status ?? res.signal}):\n${`${res.stdout ?? ""}${res.stderr ?? ""}`.trim()}`);
+  }
+  return res;
+}
+
 /** Run `claude --plugin-dir <dir> plugin details <name>` and parse it, or die. */
 function pluginDetails(dir: string, name: string, env: NodeJS.ProcessEnv, what: string): PluginDetails {
-  const res = run(["claude", "--plugin-dir", dir, "plugin", "details", name], env);
-  if (res.error) {
-    return die(`cannot run 'plugin details ${name}' (${what}): ${res.error.message}`);
-  }
+  const res = runOrDie(["claude", "--plugin-dir", dir, "plugin", "details", name], env, `'plugin details ${name}' (${what})`);
   let parsed: PluginDetails | null;
   try {
-    parsed = res.status === 0 ? parsePluginDetails(res.stdout ?? "") : null;
+    parsed = parsePluginDetails(res.stdout ?? "");
   } catch (e) {
     return die(`cannot parse 'plugin details ${name}' (${what}): ${e instanceof Error ? e.message : String(e)}`);
   }
@@ -102,10 +112,7 @@ function main(): void {
   const rows: string[][] = [];
   try {
     const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg };
-    const ver = run(["claude", "--version"], env);
-    if (ver.error) {
-      die("'claude' CLI not found on PATH");
-    }
+    const ver = runOrDie(["claude", "--version"], env, "'claude --version'");
     const version = ver.stdout.trim().split(/\s+/)[0] || "unknown";
     if (version !== budget.claude_version) {
       console.log(

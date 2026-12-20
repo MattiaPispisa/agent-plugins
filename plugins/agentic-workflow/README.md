@@ -11,7 +11,7 @@ Execution rules start from the project's [defaults file](skills/blueprint/templa
 flowchart TD
     A["/agentic-workflow:blueprint context + goal"] --> B{"Goal clear and every<br/>source readable?"}
     B -- no --> X["Stop: say what is missing"]
-    B -- yes --> C["Understand the code<br/>(parallel explorers for independent areas)"]
+    B -- yes --> C["Understand the code<br/>(up to 5 parallel explorers for independent areas)"]
     C --> D["Size the task: small or standard"]
     D --> E["Clarify doubts, one question at a time"]
     E --> F["Agree execution rules<br/>(project defaults confirmed in one question)"]
@@ -31,12 +31,12 @@ flowchart TD
 Optional, and started only by typing `/agentic-workflow:execute-plan <plan>` (Claude doesn't start it on its own): runs a plan step by step, one subagent per step on the step's model tier, with a self-contained brief (the step plus the Decisions and Key facts it cites), so workers don't read the whole plan, then validates each step itself (test-first, red-green, if the plan asks for it).
 Moves on as the plan says (commit, PR, stop for review) and keeps the progress log, so work can resume at any time.
 A failing step gets at most 2 fixes by default (a plan's rule 6 may set another limit), fewer if the same failure repeats; then the plan's failure handling stops the run and reports.
-Independent steps can run in parallel git worktrees; complex or delicate steps go through `/agentic-workflow:orchestrate`.
+Independent steps (2 to 4 per group) can run in parallel git worktrees; longer runs of independent steps in an existing plan are split into consecutive groups; complex or delicate steps go through `/agentic-workflow:orchestrate`.
 
 ## /agentic-workflow:orchestrate
 
-Runs one complex task, with or without a plan: the main session plans, delegates to subagents (in parallel for many homogeneous subtasks), then verifies the result itself.
-For delicate results, read-only explorers also try to refute it; their findings add to the main session's verification, never replace it.
+Runs one complex task, with or without a plan: the main session plans, delegates to subagents (in parallel, up to 5 agents at once, for many homogeneous subtasks), then verifies the result itself.
+For delicate results, two read-only explorers (three for irreversible results or on request) also try to refute it; their findings add to the main session's verification, never replace it.
 When `/agentic-workflow:execute-plan` invokes it, it plans and verifies on the session's model (its frontmatter `effort` may still override the session's effort for the rest of the turn).
 
 ```mermaid

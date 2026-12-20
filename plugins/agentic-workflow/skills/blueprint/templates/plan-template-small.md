@@ -51,7 +51,7 @@
 5. **Plan file in git:** <!-- versioned with each step commit | local, not committed -->
 6. **Failure handling:** a step whose validation fails gets at most 2 fix
    attempts. If the same failure happens twice, or validation still fails
-   after the second fix, stop, record the blocker in the progress log and
+   after the last allowed fix, stop, record the blocker in the progress log and
    report to the user. A decision this plan doesn't cover is also a reason to
    stop and ask; record the answer in Decisions.
 7. **Model tiers:** <!-- if rule 1 keeps all work in the main session, write "not used" and drop the table and the Tier fields -->

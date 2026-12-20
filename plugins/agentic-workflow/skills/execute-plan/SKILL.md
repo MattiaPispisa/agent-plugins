@@ -145,11 +145,12 @@ For each step, from the next one onwards:
    that one (plans written before 1.4.0 set none, so the default applies).
    Record each fix attempt spent in the step's **Notes** of the progress log
    as it happens, so the count survives a stop or a new session. When the
-   user resolves the blocker of a `blocked` step and the run resumes, the
-   step's count starts again (an uncovered decision answered mid-step does
+   user says the blocker of a `blocked` step is resolved (a change or an
+   answer, not just a new run; record it in the Log) and the run resumes,
+   the step's count starts again (an uncovered decision answered mid-step does
    not reset it, per the intro).
    Apply rule 6 (failure handling) as soon as the same failure happens twice
-   (including when `worker` stopped after hitting the same error twice
+   (including when `agentic-workflow:worker` stopped after hitting the same error twice
    internally), or validation still fails after the last allowed fix, or
    orchestrate stopped at its own fix limit or on the same failure twice
    (then send no fix of your own; for orchestrate steps see

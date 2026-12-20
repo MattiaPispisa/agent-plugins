@@ -39,11 +39,11 @@ Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%
 | `references/parallel-review.md` | 1.6k | 2.1k |
 | `references/test-first.md` | 580 | 590 |
 | `execute-plan/references/parallel-groups.md` | 1.3k | 2.1k |
-| `blueprint/templates/plan-template.md` | 1.0k | 1.0k |
+| `blueprint/templates/plan-template.md` | 1.0k | 1.1k |
 | `blueprint/templates/plan-template-small.md` | 850 | 870 |
 | `execute-plan/references/orchestrate-steps.md` | 200 | 360 |
 | `orchestrate/references/plan-step.md` | 470 | 660 |
-| New: `blueprint/references/three-round-stop.md` | - | 370 |
+| New: `blueprint/references/three-round-stop.md` | - | 390 |
 
 Always-on drops because `execute-plan` is no longer listed for model invocation.
 

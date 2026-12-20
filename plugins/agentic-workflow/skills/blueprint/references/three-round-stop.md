@@ -13,8 +13,9 @@ options:
   Steps, Decisions and Key facts only the dropped parts need, and the Refs
   citing them; narrow the Goal and the Scope (In scope) to the part kept;
   the round count restarts;
-- **keep refining**: the loop goes on and the question comes back after 3
-  more rounds (at round 6, 9, ...);
+- **keep refining**: the findings that need the user go back to Phase 3
+  (or 4), one question at a time; the loop goes on and the question comes
+  back after 3 more rounds (at round 6, 9, ...);
 - **accept**: every open doubt goes into Decisions as an explicit entry
   (open doubt, accepted at round N) with an ID like the other Decisions,
   saying what the executor should do about it (e.g. the assumption

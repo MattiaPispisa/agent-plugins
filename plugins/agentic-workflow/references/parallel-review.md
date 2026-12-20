@@ -1,8 +1,8 @@
 # Parallel review and exploration
 
 Read by blueprint (Phase 2 for parallel exploration, Phase 6 for the
-parallel review of standard plans) and by orchestrate (Use C, and the
-Common rules before any parallel launch), when they say so. Paths in this
+parallel review of standard plans) and by orchestrate (Use C, before
+parallel workers or many homogeneous subtasks), when they say so. Paths in this
 file are relative to the plugin root (the parent of this file's
 `references/` folder).
 

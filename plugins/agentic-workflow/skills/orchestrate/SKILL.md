@@ -51,7 +51,7 @@ pick. On a direct task, decide reversible choices yourself; if a choice is
 hard to reverse and the brief doesn't settle it, ask the user before locking
 in the plan. On a plan step, pick among approaches within the plan's
 Decisions yourself; only a choice the plan should have recorded (as
-`plan-step.md` defines it) is a stop reported to whoever invoked you (§ 3).
+`ORCHESTRATE_DIR/references/plan-step.md` defines it) is a stop reported to whoever invoked you (§ 3).
 
 ## 2. Delegate (subagents)
 Dispatch subagent calls. Batch independent explorers and researchers in

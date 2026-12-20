@@ -52,7 +52,7 @@
 5. **Plan file in git:** <!-- versioned with each step commit | local, not committed -->
 6. **Failure handling:** a step whose validation fails gets at most 2 fix
    attempts. If the same failure happens twice, or validation still fails
-   after the second fix, stop, record the blocker in the progress log and
+   after the last allowed fix, stop, record the blocker in the progress log and
    report to the user. A decision this plan doesn't cover is also a reason to
    stop and ask; record the answer in Decisions.
 7. **Model tiers:** <!-- if rule 1 keeps all work in the main session, write "not used" and drop the table and the Tier fields -->
@@ -96,8 +96,10 @@
 | 2 | todo | | |
 
 <!-- Status: todo | in progress | done | blocked | skipped
-     Parallel group: all its steps are `in progress` together; the Log
-     records the base commit; Notes holds each step's worktree commit,
+     Parallel group (2 to 4 steps; execute-plan runs a larger one of an
+     older plan as parts of up to 4, each part counting as a group here):
+     all its steps are `in progress` together; the Log records its base
+     commit; Notes holds each step's worktree commit,
      branch and path until the worktree is cleaned up; "Next step" names the
      group (e.g. "Steps 2, 3 — parallel group"). -->
 

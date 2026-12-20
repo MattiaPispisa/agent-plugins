@@ -184,8 +184,11 @@ is large or unfamiliar.
 
 ## 9. Fixed rule — Failure handling
 
-Not asked, but always written in the plan (the user may edit it): if the same
-validation failure happens twice on a step, the executor stops, records the
-blocker in the progress log, and reports it to the user instead of trying a
-third variant. A decision the plan doesn't cover is also a reason to stop and
-ask, and the answer is recorded in the plan's Decisions section.
+Not asked: always written into the plan (the user may edit it). Its text is
+rule 6 of the plan templates (`../templates/plan-template.md`, § 5) and is not
+repeated here. For the reviewer of the risks angle: the rule has four parts
+(default cap of 2 fix attempts per step, which the user may change in the plan;
+stop on the same failure twice; blocker recorded in the progress log; stop and
+ask on a decision the plan doesn't cover, with the answer recorded in
+Decisions). Compare the plan's rule 6 with the template's text and flag any
+missing part.

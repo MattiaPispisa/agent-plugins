@@ -30,7 +30,7 @@ Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%
 | --- | --- | --- |
 | always-on | 459 | 406 |
 | `blueprint` | 3.5k | 3.7k |
-| `execute-plan` | 2.1k | 2.8k |
+| `execute-plan` | 2.1k | 2.9k |
 | `orchestrate` | 1.1k | 1.5k |
 | `agentic-workflow:worker` | 570 | 590 |
 | `blueprint/references/execution-rules.md` | 2.6k | 2.6k |

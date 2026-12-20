@@ -184,11 +184,13 @@ order, the last possibly smaller, split as
 group. A group declared with one step, and a part of a single step when
 the Log has the group's split line, run with § 3 points 1–4 (`todo`,
 `in progress` or `blocked` alike), without `isolation` and without
-reading that file. A single-step part with no split line in the Log is
-from a run started before the split: read that file. For the other
-groups, take the one containing the next step, read that file and
-follow it instead of § 3 points 1–4: from its point 1 if all the group's
-steps are `todo`, from its point 5 if any is `in progress` or `blocked`.
+reading that file. Read that file instead, and resume with its point 5,
+for a single-step part with no split line in the Log (a run started
+before the split) or a one-step group whose step's Notes record a
+worktree (started by `execute-plan` 1.3.0). For the other groups, take
+the one containing the next step, read that file and follow it instead
+of § 3 points 1–4: from its point 1 if all the group's steps are `todo`,
+from its point 5 if any is `in progress` or `blocked`.
 
 ## 4. Finish
 

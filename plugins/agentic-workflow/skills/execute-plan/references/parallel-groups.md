@@ -2,18 +2,19 @@
 
 Read by `execute-plan` `SKILL.md` § 3 when the next step belongs to a parallel
 group of at least 2 steps (after the split below), or such a group is
-`in progress` or `blocked`, and for a single-step part with no split line
-in the Log (rule (c)); followed instead of `SKILL.md` § 3 points 1–4.
+`in progress` or `blocked`, and for the single steps of rule (c);
+followed instead of `SKILL.md` § 3 points 1–4.
 
 **At most 4 steps per group** (the cap in blueprint's
 `references/parallel-steps.md`). Run a group of more than 4 steps, in plan
 order, as consecutive parts of 4 steps, the last possibly smaller:
 `[2, 3, 4, 5, 6, 7]` → `[2, 3, 4, 5]`, `[6, 7]`. Don't change the plan's
-rule 1: when the first part starts, tell the user and write a Log line,
-e.g. "Parallel group [2–7] split into [2, 3, 4, 5], [6, 7] (at most 4 steps
-per group)". On resume, split it again the same way. From here on, "group"
-means each part; parts run one after another, in order. Choose point 1 or
-point 5 on the part containing the next step.
+rule 1: first thing in point 1 of the first part, before the git version
+check, tell the user and write a Log line, e.g. "Parallel group [2–7]
+split into [2, 3, 4, 5], [6, 7] (at most 4 steps per group)". On resume,
+split it again the same way. From here on, "group" means each part;
+parts run one after another, in order. Choose point 1 or point 5 on the
+part containing the next step.
 - (a) A part of a single step, once the Log has the split line, doesn't
   use this file: it runs, and resumes if left `in progress` or `blocked`,
   as a normal sequential step (`SKILL.md` § 3 points 1–4), without
@@ -23,14 +24,16 @@ point 5 on the part containing the next step.
 - (c) A run started before the split — more than 4 of the group's steps
   `in progress`, or one base line for the whole group and no split line in
   the Log (`execute-plan` 1.3.0) — resumes whole with point 5 and that
-  base; don't split it.
+  base; don't split it. So does a group declared with one step whose
+  step's Notes record a worktree (also 1.3.0).
 - (d) A part with a `blocked` step stays open until the user resolves it
   and the step is integrated or run again; the next part waits.
 - (e) **Next step** names the part, e.g. "Steps 6, 7 — parallel group".
 
 1. **Start.**
    - Check `git version` is 2.38 or later (`git merge-tree --write-tree`
-     needs it). If not, say so and run the group's steps sequentially.
+     needs it). If not, say so and run the group's steps sequentially,
+     also on resume (the group has no base line: never point 5).
    - Note your own checkout, `git rev-parse --show-toplevel` (`<main>`).
    - If `git check-ignore -q .claude/worktrees/` fails, add
      `.claude/worktrees/` to the file `git rev-parse --git-path

@@ -5,7 +5,7 @@
       "always_on": 450,
       "on_invoke": {
         "blueprint": 4070,
-        "execute-plan": 3080,
+        "execute-plan": 3190,
         "orchestrate": 1650,
         "explorer": 410,
         "researcher": 290,

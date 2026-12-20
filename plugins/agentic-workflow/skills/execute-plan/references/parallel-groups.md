@@ -1,8 +1,32 @@
 # Parallel groups
 
 Read by `execute-plan` `SKILL.md` § 3 when the next step belongs to a parallel
-group, or a group is `in progress` or `blocked`; followed instead of
-`SKILL.md` § 3 points 1–4.
+group of at least 2 steps (after the split below), or such a group is
+`in progress` or `blocked`, and for a single-step part with no split line
+in the Log (rule (c)); followed instead of `SKILL.md` § 3 points 1–4.
+
+**At most 4 steps per group** (the cap in blueprint's
+`references/parallel-steps.md`). Run a group of more than 4 steps, in plan
+order, as consecutive parts of 4 steps, the last possibly smaller:
+`[2, 3, 4, 5, 6, 7]` → `[2, 3, 4, 5]`, `[6, 7]`. Don't change the plan's
+rule 1: when the first part starts, tell the user and write a Log line,
+e.g. "Parallel group [2–7] split into [2, 3, 4, 5], [6, 7] (at most 4 steps
+per group)". On resume, split it again the same way. From here on, "group"
+means each part; parts run one after another, in order. Choose point 1 or
+point 5 on the part containing the next step.
+- (a) A part of a single step, once the Log has the split line, doesn't
+  use this file: it runs, and resumes if left `in progress` or `blocked`,
+  as a normal sequential step (`SKILL.md` § 3 points 1–4), without
+  `isolation`. With no split line in the Log, rule (c) applies.
+- (b) Each part has its own base: the Log line of point 1 names the part,
+  and point 5 uses the base line of the part it resumes.
+- (c) A run started before the split — more than 4 of the group's steps
+  `in progress`, or one base line for the whole group and no split line in
+  the Log (`execute-plan` 1.3.0) — resumes whole with point 5 and that
+  base; don't split it.
+- (d) A part with a `blocked` step stays open until the user resolves it
+  and the step is integrated or run again; the next part waits.
+- (e) **Next step** names the part, e.g. "Steps 6, 7 — parallel group".
 
 1. **Start.**
    - Check `git version` is 2.38 or later (`git merge-tree --write-tree`
@@ -15,8 +39,9 @@ group, or a group is `in progress` or `blocked`; followed instead of
    - `git status --porcelain --untracked-files=all` must list nothing but
      the plan file. If it lists anything else, stop and ask the user; don't
      commit, stash or discard it yourself.
-   - Note the base, `git rev-parse HEAD`, in a Log line. Mark every step of
-     the group `in progress`, and set **Next step** to the group.
+   - Note the base, `git rev-parse HEAD`, in a Log line naming the group
+     (e.g. "Base for parallel group [6, 7]: <sha>"). Mark every step of the
+     group `in progress`, and set **Next step** to the group (rule (e)).
 2. **Spawn** one subagent per step, all in the same message, each with
    `isolation: "worktree"` and the step's tier. Besides the usual brief
    (`SKILL.md` § 3 point 1), tell it to:
@@ -51,8 +76,9 @@ group, or a group is `in progress` or `blocked`; followed instead of
       brought back. A stop after the same error twice: `SKILL.md` § 3
       point 3. If the answer affects other steps of the group that already
       ran in their worktrees without it, run those again as in point 3.4
-      instead of integrating them. If it affects steps of the group
-      already integrated, treat it as a plan that turned out wrong
+      instead of integrating them. If it affects steps already integrated,
+      in this group or an earlier part of the same split group, treat it
+      as a plan that turned out wrong
       (`SKILL.md` § 3, paragraph after point 4): explain and propose the
       amendment.
       **No work to bring back** — the worker reported it wasn't in its own
@@ -88,8 +114,9 @@ group, or a group is `in progress` or `blocked`; followed instead of
      has resolved it). For each: if `git log` already has the step's commit
      (a local plan commits before logging), mark it `done`; else if the
      commit in its Notes still exists and has the worker's work, integrate
-     it (point 3, with the base from the Log); otherwise run the step again
-     sequentially.
+     it (point 3, with the group's base line from the Log; for a run
+     started before the split, the whole group and its single base, rule
+     (c)); otherwise run the step again sequentially.
    - Steps already `done` whose Notes still record a worktree: clean it up
      (point 4).
    - Worktrees under `.claude/worktrees/` that no step's Notes records (a

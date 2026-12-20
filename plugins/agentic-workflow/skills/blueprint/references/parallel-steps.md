@@ -21,6 +21,10 @@ Propose it only when all of these hold; otherwise don't offer it:
 - the steps of a group are **consecutive** in plan order: the executor runs
   a whole group when it reaches its first step, so a step between them
   would run late;
+- a group has **2 to 4 steps**: each costs a worktree, its setup and an
+  integration. Split more independent consecutive steps into consecutive
+  groups, e.g. `[2, 3, 4, 5], [6, 7]`; a lone leftover step stays out of
+  any group and runs sequentially;
 - none of them runs via `/agentic-workflow:orchestrate` (it runs in the main
   session) or has a human checkpoint;
 - the project is a git repository with at least one commit, and the

@@ -58,7 +58,9 @@ Two rules hold for the whole run:
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on. If a parallel group is left `in progress` or
    `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` now;
-   the group resumes as its point 5 describes.
+   the group resumes as its point 5 describes. A single step that
+   *Parallel groups* in § 3 runs sequentially is not such a group: it
+   resumes as a sequential step, without that file.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
    unexpected changes (the plan file itself being new or modified is
@@ -176,8 +178,15 @@ A parallel group is only one listed as `Parallel groups: [...]` in rule 1.
 Any other wording about parallel steps (plans written before 1.1.0): run
 those steps sequentially and say so.
 
-When the next step belongs to a parallel group, or a group is `in progress`
-or `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` and
+A group of more than 4 steps runs as consecutive parts of 4 steps, in plan
+order, the last possibly smaller, split as
+`EXECUTE_PLAN_DIR/references/parallel-groups.md` says; each part is then a
+group. A group declared with one step, and a part of a single step when
+the Log has the group's split line, run with § 3 points 1–4 (`todo`,
+`in progress` or `blocked` alike), without `isolation` and without
+reading that file. A single-step part with no split line in the Log is
+from a run started before the split: read that file. For the other
+groups, take the one containing the next step, read that file and
 follow it instead of § 3 points 1–4: from its point 1 if all the group's
 steps are `todo`, from its point 5 if any is `in progress` or `blocked`.
 

@@ -240,19 +240,26 @@ If the user's request already states a rule, record it and don't ask again.
    and the Finding schema (the risks one also
    `BLUEPRINT_DIR/references/execution-rules.md`, plus
    `BLUEPRINT_DIR/references/parallel-steps.md` only when the plan's Rule 1
-   records parallel groups). From round 2, the delta review of Use A (one
-   explorer on the changed and affected sections, as Use A lists). Expand the plan path and the
-   reference paths to absolute paths. Then merge per the reference. Treat
+   records parallel groups). From round 2, the delta review of Use A, when Use A
+   says it runs (one explorer on the changed and affected sections). Expand
+   the plan path and the reference paths to absolute paths. Then merge per the reference. Treat
    the findings as input, not verdict (small plans:
    `BLUEPRINT_DIR/references/small-tasks.md` § 5).
 3. Fix what needs no new information. For anything that needs the user, go
    back to Phase 3 (or Phase 4 for execution rules), one question at a time,
-   update the plan, and run this phase again.
+   update the plan, and run this phase again (after round 3, those findings
+   go into the three-round stop's question instead:
+   `BLUEPRINT_DIR/references/three-round-stop.md`).
 
 Leave the loop only when both reviews come back clean (for a standard plan,
-the fresh review is clean as the reference defines it); then set the status to
-`ready`. If three rounds pass and new doubts keep appearing, tell the user
-so — the goal itself may need splitting.
+the fresh review is clean, or closed by wording-only fixes, as Use A
+defines); then set the status to `ready`.
+
+**The three-round stop.** If the loop hasn't closed after round 3 (a round
+3 whose fixes are all wording-only closes the loop, as Use A defines), read
+`BLUEPRINT_DIR/references/three-round-stop.md` now and follow it. Every
+pass of this phase counts as a round, including one run again after a
+Phase 3 (or 4) question; the user questions themselves are not capped.
 
 **Small:** see `BLUEPRINT_DIR/references/small-tasks.md` § 5.
 
@@ -279,5 +286,10 @@ start:
 ```
 /agentic-workflow:execute-plan <plan path>
 ```
+
+If the plan has steps run via `/agentic-workflow:orchestrate`, suggest
+starting `/agentic-workflow:execute-plan` in a session whose model suits planning and
+verifying them: orchestrate runs on the session's model when
+`execute-plan` invokes it.
 
 Don't start executing.

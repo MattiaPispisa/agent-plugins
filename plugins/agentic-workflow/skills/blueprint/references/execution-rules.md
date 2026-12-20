@@ -174,9 +174,12 @@ How to apply:
   `haiku`, `sonnet`, `opus`), never versioned IDs. Adapt the mapping to the
   models the user has and any budget they stated.
 - The tier applies to subagents only. A step the main session does itself
-  (Rule 1) runs on the session's model; `/agentic-workflow:orchestrate`
-  still plans and verifies on its own model and effort, and only its
-  delegated subagents follow the step's tier.
+  (Rule 1) runs on the session's model. When `execute-plan` invokes
+  `/agentic-workflow:orchestrate`, it plans and verifies on the session's
+  model (orchestrate's frontmatter `model` applies only when the user types
+  the command; its frontmatter `effort` may still override the session's
+  effort for the rest of the turn); only its subagents follow the step's
+  tier.
 
 Alternatives to offer when they fit: `light` on `haiku` for very mechanical
 work; everything on `balanced`; `strong` as the default for a codebase that
@@ -184,8 +187,11 @@ is large or unfamiliar.
 
 ## 9. Fixed rule — Failure handling
 
-Not asked, but always written in the plan (the user may edit it): if the same
-validation failure happens twice on a step, the executor stops, records the
-blocker in the progress log, and reports it to the user instead of trying a
-third variant. A decision the plan doesn't cover is also a reason to stop and
-ask, and the answer is recorded in the plan's Decisions section.
+Not asked: always written into the plan (the user may edit it). Its text is
+rule 6 of the plan templates (`../templates/plan-template.md`, § 5) and is not
+repeated here. For the reviewer of the risks angle: the rule has four parts
+(default cap of 2 fix attempts per step, which the user may change in the plan;
+stop on the same failure twice; blocker recorded in the progress log; stop and
+ask on a decision the plan doesn't cover, with the answer recorded in
+Decisions). Compare the plan's rule 6 with the template's text and flag any
+missing part.

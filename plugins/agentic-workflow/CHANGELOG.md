@@ -4,6 +4,40 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-20
+
+### Changed
+
+Issue #15.
+
+- **Behavior change:** `execute-plan` is now user-invocable only (`disable-model-invocation: true`): it commits and runs git operations, so only `/agentic-workflow:execute-plan <plan>` starts it. Natural-language triggers such as "execute the plan" no longer start it.
+- Capped fix loop: a failing step gets at most 2 fix attempts in `execute-plan` (section 3) and in `orchestrate` (section 4, per step on a plan step), then the plan's failure handling applies. Rule 6 (failure handling) of new plans, in both plan templates, states the cap; a plan may set another limit and then wins. Plans written before 1.4.0 still work: the cap applies by default.
+- `blueprint` Phase 6: after round 3, if the loop hasn't closed, one question, detailed in the new `references/three-round-stop.md` (split the goal (Recommended), keep refining (asked again after 3 more rounds), accept, discuss). A delta review runs only after structural fixes; wording-only fixes are left to the self review, and a round whose fixes are all wording closes the loop (`references/parallel-review.md`, Use A). Phase 7 suggests a suitable session for plans with orchestrate steps.
+- One rule for decisions a plan doesn't cover: the worker stops and reports the open choice instead of deciding it ("reversible margin" is gone from `execute-plan`); `execute-plan` asks the user and records the answer in Decisions, and running the step again is not a fix. Implementation choices within the brief are not uncovered decisions. A direct `orchestrate` task (no plan) still decides reversible choices itself.
+- `orchestrate` model and effort are described correctly: the frontmatter `model` applies only to the typed command (invoked by `execute-plan`, it plans and verifies on the session's model), and its `effort` may still override the session's effort for the rest of the turn. This corrects the 1.1.0 entry, which said it keeps its own frontmatter model for planning and verifying.
+- Third-person descriptions for `execute-plan` and `orchestrate` (no effort levels); `orchestrate` briefs gain a Boundaries item; on a plan step `orchestrate` reports a blocker or open choice to its caller.
+
+Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%):
+
+| Component or file | 1.3.0 | 1.4.0 |
+| --- | --- | --- |
+| always-on | 459 | 406 |
+| `blueprint` | 3.5k | 3.7k |
+| `execute-plan` | 2.1k | 2.7k |
+| `orchestrate` | 1.1k | 1.5k |
+| `agentic-workflow:worker` | 570 | 590 |
+| `blueprint/references/execution-rules.md` | 2.6k | 2.6k |
+| `blueprint/references/small-tasks.md` | 1.1k | 1.1k |
+| `references/parallel-review.md` | 1.6k | 1.7k |
+| `execute-plan/references/parallel-groups.md` | 1.3k | 1.5k |
+| `blueprint/templates/plan-template.md` | 1.0k | 1.0k |
+| `blueprint/templates/plan-template-small.md` | 850 | 870 |
+| `execute-plan/references/orchestrate-steps.md` | 200 | 360 |
+| `orchestrate/references/plan-step.md` | 470 | 640 |
+| New: `blueprint/references/three-round-stop.md` | - | 370 |
+
+Always-on drops because `execute-plan` is no longer listed for model invocation.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

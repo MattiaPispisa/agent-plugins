@@ -240,9 +240,9 @@ If the user's request already states a rule, record it and don't ask again.
    and the Finding schema (the risks one also
    `BLUEPRINT_DIR/references/execution-rules.md`, plus
    `BLUEPRINT_DIR/references/parallel-steps.md` only when the plan's Rule 1
-   records parallel groups). From round 2, the delta review of Use A (one
-   explorer on the changed and affected sections, as Use A lists). Expand the plan path and the
-   reference paths to absolute paths. Then merge per the reference. Treat
+   records parallel groups). From round 2, the delta review of Use A, when Use A
+   says it runs (one explorer on the changed and affected sections). Expand
+   the plan path and the reference paths to absolute paths. Then merge per the reference. Treat
    the findings as input, not verdict (small plans:
    `BLUEPRINT_DIR/references/small-tasks.md` § 5).
 3. Fix what needs no new information. For anything that needs the user, go
@@ -250,9 +250,31 @@ If the user's request already states a rule, record it and don't ask again.
    update the plan, and run this phase again.
 
 Leave the loop only when both reviews come back clean (for a standard plan,
-the fresh review is clean as the reference defines it); then set the status to
-`ready`. If three rounds pass and new doubts keep appearing, tell the user
-so — the goal itself may need splitting.
+the fresh review is clean, or closed by wording-only fixes, as Use A
+defines); then set the status to `ready`.
+
+**The three-round stop.** If the loop hasn't closed after round 3 (clean,
+or closed by wording-only fixes, as Use A defines; a round is one pass of
+this phase), stop and ask ONE question (AskUserQuestion) that
+lists the doubts still open, with these options:
+- **split the goal (Recommended)**: the plan stays `draft`; propose the
+  split into parts, one line each; the user picks the part this plan keeps;
+  the rest goes to Out of scope, to plan with a new blueprint; remove the
+  Steps, Decisions and Key facts only the dropped parts need, and the Refs
+  citing them; narrow the Goal and the Scope (In scope) to the part kept;
+  the round count restarts;
+- **keep refining**: the loop goes on and the question comes back after 3
+  more rounds (at round 6, 9, ...);
+- **accept**: every open doubt goes into Decisions as an explicit entry
+  (open doubt, accepted at round N) with an ID like the other Decisions,
+  saying what the executor should do about it (e.g. the assumption
+  taken); its ID goes into the Refs of every step it affects; the status
+  becomes `ready`; the self review checks those entries and Refs first
+  (no new fresh review);
+- plus the "discuss" option, like every Phase 3 question.
+
+Every pass of this phase counts as a round, including one run again after
+a Phase 3 (or 4) question; the user questions themselves are not capped.
 
 **Small:** see `BLUEPRINT_DIR/references/small-tasks.md` § 5.
 
@@ -279,5 +301,10 @@ start:
 ```
 /agentic-workflow:execute-plan <plan path>
 ```
+
+If the plan has steps run via `/agentic-workflow:orchestrate`, suggest
+starting `execute-plan` in a session whose model and effort suit planning
+and verifying them: orchestrate runs on the session's model when
+`execute-plan` invokes it.
 
 Don't start executing.

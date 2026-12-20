@@ -4,7 +4,7 @@
     "agentic-workflow": {
       "always_on": 470,
       "on_invoke": {
-        "blueprint": 3850,
+        "blueprint": 4290,
         "execute-plan": 2640,
         "orchestrate": 1540,
         "explorer": 410,
@@ -12,7 +12,7 @@
         "worker": 630
       },
       "files": {
-        "references/parallel-review.md": 1760,
+        "references/parallel-review.md": 1980,
         "references/test-first.md": 640,
         "skills/blueprint/references/discussion.md": 310,
         "skills/blueprint/references/execution-rules.md": 2860,

@@ -19,7 +19,8 @@ point 1 or point 5 on the part containing the next step. The last
 base line naming no group (`execute-plan` 1.3.0) belongs to the whole
 rule 1 group, before any split, that has steps `in progress` or `blocked`
 in the progress table (only one group is open at a time): rule (c)
-applies to it.
+applies to it. If a Log line after it records a step outside that group,
+it is an earlier group's base, and the open group has no base line.
 - (a) A part of a single step doesn't use this file: it runs, and resumes
   if left `in progress` or `blocked`, as a normal sequential step
   (`SKILL.md` § 3 points 1–4), without `isolation` — unless rule (c)

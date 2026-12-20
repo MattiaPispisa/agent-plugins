@@ -292,6 +292,6 @@ start:
 If the plan has steps run via `/agentic-workflow:orchestrate`, suggest
 starting `/agentic-workflow:execute-plan` in a session whose model suits planning and
 verifying them: orchestrate runs on the session's model when
-`execute-plan` invokes it.
+`/agentic-workflow:execute-plan` invokes it.
 
 Don't start executing.

@@ -10,8 +10,9 @@ options:
 - **split the goal (Recommended)**: the plan stays `draft`; propose the
   split into parts, one line each; the user picks the part this plan keeps;
   the rest goes to Out of scope, to plan with a new blueprint; remove the
-  Steps, Decisions and Key facts only the dropped parts need, and the Refs
-  citing them; narrow the Goal and the Scope (In scope) to the part kept;
+  Steps, Decisions and Key facts only the dropped parts need, and the Refs,
+  dependencies, Progress log rows and Rule 1 parallel groups citing them
+  (fix the Next step line too); narrow the Goal and the Scope (In scope) to the part kept;
   the round count restarts;
 - **keep refining**: the findings that need the user go back to Phase 3
   (or 4), one question at a time; the loop goes on and the question comes

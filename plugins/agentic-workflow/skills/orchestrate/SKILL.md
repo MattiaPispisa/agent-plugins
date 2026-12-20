@@ -82,7 +82,7 @@ what failed, then look for the assumption nobody has questioned yet and put
 it in the report — not a third variant of what already failed.
 - On a plan step: stop as the plan's rule 6 (failure handling) says, but
   record nothing in the plan and don't ask the user. Report the blocker, or
-  the open choice, to whoever invoked you (usually `execute-plan`, which
+  the open choice, to whoever invoked you (usually `/agentic-workflow:execute-plan`, which
   asks, records and decides how to go on). Say plainly which stop it is:
   fix limit reached, same failure twice, or open choice.
 - On a direct task (no plan): report the blocker to the user with those

@@ -19,7 +19,8 @@ flowchart TD
     G --> H["Self review + fresh review<br/>(standard: 3 parallel reviewers, then a delta review by 1<br/>only after structural fixes; small: 1 reviewer)"]
     H -- "needs your input" --> E
     H -- "not closed after round 3" --> S["One question: split the goal,<br/>keep refining, accept or discuss"]
-    S -- "split / keep refining" --> H
+    S -- split --> H
+    S -- "keep refining<br/>(open questions first)" --> E
     S -- accept --> I
     S -- discuss --> E
     H -- clean --> I["Offer to save the project defaults"]

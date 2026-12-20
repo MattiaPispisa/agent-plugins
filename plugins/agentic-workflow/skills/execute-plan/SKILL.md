@@ -23,13 +23,14 @@ Two rules hold for the whole run:
 - **A decision the plan doesn't cover** — one you meet, or one a worker or
   orchestrate stopped on and reported. First check whether the plan already
   settles it: if a Decision or Key fact does (e.g. missing from the step's
-  Refs), add its ID to the Refs, say so in a Log line (bookkeeping, not an
-  amendment) and delegate again without asking; if it is
-  an implementation choice within the brief, delegate again telling the
-  subagent to make it. Only otherwise the plan's rule 6 (failure handling)
-  applies: stop and ask the user. Record the answer in
-  **Decisions** and add its ID to the **Refs** of every remaining step it
-  affects, so their briefs carry it. Then run the step again as rule 1 says,
+  Refs), add its ID to the Refs and say so in a Log line (bookkeeping, not
+  an amendment), without asking; if it is an implementation choice within
+  the brief, the new brief tells the subagent to make it (or you make it,
+  when rule 1 has the main session do the work). Only otherwise the plan's
+  rule 6 (failure handling) applies: stop and ask the user, record the
+  answer in **Decisions** and add its ID to the **Refs** of every remaining
+  step it affects, so their briefs carry it. In every case, run the step
+  again as rule 1 says,
   with the updated brief: a new subagent, a new orchestrate invocation for a
   step with Mode `/agentic-workflow:orchestrate`, or the main session itself
   when rule 1 has it do the work. Say (or, for the main session, decide)
@@ -59,8 +60,9 @@ Two rules hold for the whole run:
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on. If a parallel group is left `in progress` or
    `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` now;
-   the group resumes as its point 5 describes. A single step left by a
-   group resumes as *Parallel groups* in § 3 says.
+   the group resumes as its point 5 describes. A group declared with one
+   step, or a part of a single step, resumes as *Parallel groups* in § 3
+   says.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
    unexpected changes (the plan file itself being new or modified is
@@ -191,7 +193,8 @@ run with § 3 points 1–4 (`todo`, `in progress` or `blocked` alike),
 without `isolation` and without reading that file. For the other groups,
 take the one containing the next step, read that file and follow it
 instead of § 3 points 1–4: from its point 1 if all the group's steps are
-`todo`, from its point 5 if any is `in progress` or `blocked`.
+`todo`, from its point 5 otherwise (any step `in progress`, `blocked` or
+already `done`).
 
 ## 4. Finish
 

@@ -174,7 +174,7 @@ How to apply:
   `haiku`, `sonnet`, `opus`), never versioned IDs. Adapt the mapping to the
   models the user has and any budget they stated.
 - The tier applies to subagents only. A step the main session does itself
-  (Rule 1) runs on the session's model. When `execute-plan` invokes
+  (Rule 1) runs on the session's model. When `/agentic-workflow:execute-plan` invokes
   `/agentic-workflow:orchestrate`, it plans and verifies on the session's
   model (orchestrate's frontmatter `model` applies only when the user types
   the command; its frontmatter `effort` may still override the session's
@@ -190,8 +190,8 @@ is large or unfamiliar.
 Not asked: always written into the plan (the user may edit it). Its text is
 rule 6 of the plan templates (`../templates/plan-template.md`, § 5) and is not
 repeated here. For the reviewer of the risks angle: the rule has four parts
-(default cap of 2 fix attempts per step, which the user may change in the plan;
-stop on the same failure twice; blocker recorded in the progress log; stop and
-ask on a decision the plan doesn't cover, with the answer recorded in
-Decisions). Compare the plan's rule 6 with the template's text and flag any
-missing part.
+(default cap of 2 fix attempts per step, which the user may change in the plan,
+with a stop when validation still fails after the last allowed fix; stop on the
+same failure twice; blocker recorded in the progress log; stop and ask on a
+decision the plan doesn't cover, with the answer recorded in Decisions). Flag
+any part missing from the plan's rule 6.

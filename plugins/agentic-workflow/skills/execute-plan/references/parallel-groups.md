@@ -10,12 +10,14 @@ followed instead of `SKILL.md` § 3 points 1–4.
 order, as consecutive parts of 4 steps, the last possibly smaller:
 `[2, 3, 4, 5, 6, 7]` → `[2, 3, 4, 5]`, `[6, 7]`. Don't change the plan's
 rule 1. The first time any part starts or resumes (before point 1's git
-check or point 5's first bullet), if the Log has no split line and rule
-(c) doesn't apply, tell the user and write one, e.g. "Parallel group
-[2–7] split into [2, 3, 4, 5], [6, 7] (at most 4 steps per group)". On
-resume, split it again the same way. From here on, "group" means each part;
-parts run one after another, in order. Choose point 1 or point 5 on the
-part containing the next step.
+check or point 5's first bullet), if the Log has no split line naming
+this group and rule (c) doesn't apply, tell the user and write one, e.g.
+"Parallel group [2–7] split into [2, 3, 4, 5], [6, 7] (at most 4 steps
+per group)". On resume, split it again the same way. From here on,
+"group" means each part; parts run one after another, in order. Choose
+point 1 or point 5 on the part containing the next step. A base line
+naming no group (`execute-plan` 1.3.0) belongs to the first group marked
+`in progress` after it in the Log.
 - (a) A part of a single step doesn't use this file: it runs, and resumes
   if left `in progress` or `blocked`, as a normal sequential step
   (`SKILL.md` § 3 points 1–4), without `isolation` — unless rule (c)
@@ -23,10 +25,10 @@ part containing the next step.
 - (b) Each part has its own base: the Log line of point 1 names the part,
   and point 5 uses the base line of the part it resumes.
 - (c) A run started before the split — more than 4 of the group's steps
-  `in progress`, or one base line for the whole group and no split line in
-  the Log (`execute-plan` 1.3.0) — resumes whole with point 5 and that
-  base; don't split it. So does a group declared with one step with a
-  base line in the Log (also 1.3.0).
+  `in progress`, or one base line for the whole group and no split line
+  for it in the Log (`execute-plan` 1.3.0) — resumes whole with point 5
+  and that base; don't split it. So does a group declared with one step
+  with a base line in the Log (also 1.3.0).
 - (d) A part with a `blocked` step stays open until the user resolves it
   and the step is integrated or run again; the next part waits.
 - (e) **Next step** names the part, e.g. "Steps 6, 7 — parallel group".

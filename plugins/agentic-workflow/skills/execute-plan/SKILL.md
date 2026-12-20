@@ -181,9 +181,10 @@ those steps sequentially and say so.
 A group of more than 4 steps runs as consecutive parts of 4 steps, in plan
 order, the last possibly smaller, split as
 `EXECUTE_PLAN_DIR/references/parallel-groups.md` says; each part is then a
-group. A single step with no split line in the Log but a base line for
-its whole group (left by `execute-plan` 1.3.0: a part of a run started
-before the split, or a one-step group) resumes with that file's point 5.
+group. A single step with no split line for its group in the Log but a
+base line for its whole group (left by `execute-plan` 1.3.0: a part of a
+run started before the split, or a one-step group; unnamed base lines:
+see that file) resumes with that file's point 5.
 Otherwise a group declared with one step, and any part of a single step,
 run with § 3 points 1–4 (`todo`, `in progress` or `blocked` alike),
 without `isolation` and without reading that file. For the other groups,

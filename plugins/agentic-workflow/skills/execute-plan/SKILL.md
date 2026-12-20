@@ -1,7 +1,8 @@
 ---
 name: execute-plan
-description: Execute a plan file written by the blueprint skill (default location .claude/plans/), step by step, following the execution rules recorded in the plan itself — subagents per step, validation, what "next step" means, final validation — and keeping the plan's progress log up to date so work can resume at any time. Use when the user asks to execute, run, continue or resume a plan / "esegui il piano" / "riprendi il piano", or names a plan file to carry out.
+description: Executes a plan file written by /agentic-workflow:blueprint (default location .claude/plans/) step by step, following the execution rules recorded in the plan — subagents per step, validation, next step, final validation — and keeps the plan's progress log up to date so work can resume at any time.
 argument-hint: "[plan-file]"
+disable-model-invocation: true
 ---
 
 # Execute plan
@@ -17,6 +18,22 @@ The plan file is the single source of truth: its **Decisions** and
 carry them out faithfully and keep the **Progress log** honest, so that
 anyone opening the file — you after a context reset, another session, the
 user — knows exactly which step is done and which comes next.
+
+Two rules hold for the whole run:
+- **A decision the plan doesn't cover** — one you meet, or one a worker or
+  orchestrate stopped on and reported — falls under the plan's rule 6
+  (failure handling): stop and ask the user. Record the answer in
+  **Decisions** and add its ID to the **Refs** of every remaining step it
+  affects, so their briefs carry it. Then run the step again as rule 1 says,
+  with the updated brief: a new subagent, a new orchestrate invocation for a
+  step with Mode `/agentic-workflow:orchestrate`, or the main session itself
+  when rule 1 has it do the work. Say (or, for the main session, decide)
+  which of the step's partial changes are in the working tree and whether
+  to keep or undo them, as the answer implies. This re-run is not a fix
+  attempt (§ 3 point 3), nor is a fix subagent that stopped on such a
+  decision; fixes already spent on the step still count.
+- **Before any stop** (blocker, checkpoint, question), the progress log
+  already says where things stand.
 
 ## 1. Find the plan
 
@@ -58,8 +75,9 @@ For each step, from the next one onwards:
    - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
      available, else a general-purpose one) with the step brief (below).
    - Mode `/agentic-workflow:orchestrate`: follow
-     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (invoke, and what its
-     verification covers; read it now if you haven't).
+     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (invoke, what its
+     verification covers, and its stops and failures for point 3; read it
+     now if you haven't).
    - No **Mode** field (small plans): run the step as rule 1 says; any
      subagent it spawns gets the step brief (below). A missing **Human
      checkpoint** field means no checkpoint.
@@ -101,22 +119,32 @@ For each step, from the next one onwards:
    `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (read it now if you haven't).
    If the step has an `after` **human checkpoint**, stop after validation and
    wait for the user's go-ahead before committing or moving on.
-3. **If validation fails**, send the failure details back to a subagent to
-   fix, with the same `model` and `effort` as the step's subagent (none if
-   the plan has no model-tiers rule; missing red evidence is handled in
-   point 2, not here) and the same brief as point 1 (cited Refs and rule
+3. **If validation fails** and rule 1 has the main session do the work, fix
+   the step yourself (that counts as a fix attempt). Otherwise send the
+   failure details back to a subagent to fix, with the same `model` and
+   `effort` as the step's subagent (none if the plan has no model-tiers
+   rule; missing red evidence is handled in point 2, not here) and the same brief as point 1 (cited Refs and rule
    text in full, plan path with the same rule), stating that any test-first
    wording in it doesn't apply to this fix: the red evidence was already
-   checked in point 2. For a step that ran via
-   orchestrate, build the brief from the step as for Mode `subagent`
-   (point 1's brief contents). If the same failure happens twice, including
-   when `worker` already stopped after hitting the same error twice
-   internally, follow rule 6 failure handling: stop, mark the step `blocked`
-   in the progress log with what was tried, and report to the user.
+   checked in point 2. For a step that ran via orchestrate, build the brief
+   from the step as for Mode `subagent` (point 1's brief contents). Validate
+   again as in point 2 after each fix.
+
+   A step gets at most 2 fix attempts, whatever fails: a fix subagent, or a
+   fix the main session makes when rule 1 has it do the work. That is the
+   default: if the plan's rule 6 (failure handling) sets another limit, use
+   that one (plans written before 1.4.0 set none, so the default applies).
+   Apply rule 6 (failure handling) as soon as the same failure happens twice
+   (including when `worker` stopped after hitting the same error twice
+   internally), or validation still fails after the last allowed fix, or
+   orchestrate stopped at its own fix limit or on the same failure twice
+   (then send no fix of your own; for orchestrate steps see
+   `EXECUTE_PLAN_DIR/references/orchestrate-steps.md`). Here that means:
+   mark the step `blocked` in the progress log with what was tried, then
+   report to the user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
-   status, `Commit / ref`, notes worth keeping (decisions made inside the
-   reversible margin, caveats), the **Next step** line, and a dated line in
-   the Log. Order depends on rule 5:
+   status, `Commit / ref`, notes worth keeping (caveats), the **Next step**
+   line, and a dated line in the Log. Order depends on rule 5:
    - **Versioned plan** (committed with each step): update the progress log
      first — record the commit subject/marker in `Commit / ref` (never try to
      embed a commit's own SHA inside that same commit, and never amend after
@@ -125,12 +153,10 @@ For each step, from the next one onwards:
      code), then update the progress log with the resulting commit SHA.
    Don't push, open PRs or touch shared state unless rule 3 says so.
 
-If you hit a decision the plan doesn't cover, stop and ask the user; record
-the answer in **Decisions** before continuing. If the plan turns out to be
-wrong (a step is impossible or contradicts the code), don't silently rewrite
-it: explain, propose the amendment, and apply it only once the user agrees.
-When you record a Decision or apply an amendment, add its ID to the **Refs**
-of every remaining step it affects, so their briefs carry it.
+If the plan turns out to be wrong (a step is impossible or contradicts the
+code), don't silently rewrite it: explain, propose the amendment, and apply
+it only once the user agrees. When you apply an amendment, add its ID to the
+**Refs** of every remaining step it affects, so their briefs carry it.
 
 ### Parallel groups
 
@@ -153,6 +179,3 @@ After the last step:
    this last update.
 4. Report: what was done, validation performed with results, and any open
    issues or irreversible actions worth a second look.
-
-If you stop early (blocker, checkpoint, question), the progress log must
-already say where things stand before you report.

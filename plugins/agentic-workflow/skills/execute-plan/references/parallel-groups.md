@@ -43,9 +43,12 @@ group, or a group is `in progress` or `blocked`; followed instead of
 3. **Integrate one step at a time, in plan order**, once all have reported.
    For each step, with `<ref>` the commit recorded in its Notes:
    1. **Worker stopped** — it reported a decision the plan doesn't cover,
-      or stopped after the same error twice: don't re-run it. Handle it as
-      in the sequential flow (`SKILL.md` § 3 point 3 failure handling, or
-      stop and ask for an uncovered decision).
+      or stopped after the same error twice: don't re-run it as is. An
+      uncovered decision: follow the rule at the top of `SKILL.md`, but once
+      the user has answered (recorded as that rule says), run the step
+      again as in point 3.4, without `isolation` — its worktree work is not
+      brought back. A stop after the same error twice: `SKILL.md` § 3
+      point 3.
       **No work to bring back** — the worker reported it wasn't in its own
       worktree, `<ref>` doesn't exist, or `git rev-parse <ref>~1` is not
       `<base>` (no commit, more than one, or not started from the base —
@@ -61,8 +64,8 @@ group, or a group is `in progress` or `blocked`; followed instead of
       progress log and apply rules 3 and 5 (`SKILL.md` § 3 point 4).
    4. **Conflict, or no work to bring back:** don't resolve it by guessing.
       Run that step again sequentially, on top of what is already
-      integrated, with `SKILL.md` § 3 points 1–4. If it fails the same way
-      again, follow rule 6 failure handling.
+      integrated, with `SKILL.md` § 3 points 1–4; its failures are handled
+      by point 3, with its fix limit (no fix was spent before integration).
 4. **Clean up** each worktree once its step is committed or re-run — only a
    path under `<main>/.claude/worktrees/` reported by a worker that was in
    its own worktree, never `<main>` itself: run `git worktree unlock <path>`

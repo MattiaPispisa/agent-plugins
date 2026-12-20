@@ -15,11 +15,22 @@ The step is your whole task:
 - The step's **Done when** and **Validation** fields are your done check.
 - If the plan has a model-tiers execution rule, spawn every subagent with
   the `model` and `effort` that rule maps the step's **Tier** to (no Tier:
-  `strong`). You keep your own model and effort for planning and
-  verifying. A plan with no model-tiers rule (or one marked "not used"):
-  pass neither, so the agents' own defaults apply.
-- If the step turns out to need a decision the plan doesn't cover, stop and
-  report the fork instead of guessing.
+  `strong`). When `/agentic-workflow:execute-plan` invokes you, you plan and verify on the
+  session's model; the frontmatter `effort` may still override the
+  session's effort for the rest of the turn (see `SKILL.md`). A plan with
+  no model-tiers rule (or one marked "not used"): pass neither, so the
+  agents' own defaults apply.
+- The fix limit (`SKILL.md` § 4) is per step within this invocation: 2 by
+  default, or the limit the plan's rule 6 (failure handling) sets. A new
+  invocation by `/agentic-workflow:execute-plan` (after an uncovered decision) starts its
+  own count.
+- A decision the plan doesn't cover, also when a worker reports it: stop as
+  the plan's rule 6 (failure handling) says and report it to whoever invoked
+  you, without asking the user and without recording anything (`SKILL.md`
+  § 3). Choosing how to implement the step within the plan's Decisions, Key
+  facts and Scope is planning, not an uncovered decision. It is a stop only
+  for a choice the plan should have recorded: it changes the Goal, Scope or
+  a Decision, or it is not covered and hard to reverse.
 
 ## Subagent briefs for a plan step
 

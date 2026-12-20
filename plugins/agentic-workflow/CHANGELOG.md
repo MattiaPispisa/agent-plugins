@@ -4,6 +4,49 @@ All notable changes to this plugin are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-20
+
+### Changed
+
+Issue #15.
+
+- **Behavior change:** `execute-plan` is now user-invocable only (`disable-model-invocation: true`): it commits and runs git operations, so only `/agentic-workflow:execute-plan <plan>` starts it. Natural-language triggers such as "execute the plan" no longer start it.
+- Capped fix loop: a failing step gets at most 2 fix attempts in `execute-plan` (section 3) and in `orchestrate` (section 4, per step on a plan step, per subtask on a direct task), then the plan's failure handling applies. On a direct task, orchestrate then reports the blocker to the user with the assumption nobody has questioned yet, instead of trying another variant itself. Rule 6 (failure handling) of new plans, in both plan templates, states the cap; a plan may set another limit and then wins. Plans written before 1.4.0 still work: the cap applies by default.
+- `blueprint` Phase 6: after round 3, if the loop hasn't closed, one question, detailed in the new `references/three-round-stop.md` (split the goal (Recommended), keep refining (asked again after 3 more rounds), accept, discuss). A delta review runs only after structural fixes; wording-only fixes are left to the self review, and a round whose fixes are all wording closes the loop (`references/parallel-review.md`, Use A). Phase 7 suggests a suitable session for plans with orchestrate steps.
+- One rule for decisions a plan doesn't cover: the worker stops and reports the open choice instead of deciding it ("reversible margin" is gone from `execute-plan`); `execute-plan` asks the user and records the answer in Decisions, and running the step again is not a fix. Implementation choices within the brief are not uncovered decisions. A direct `orchestrate` task (no plan) still decides reversible choices itself.
+- `orchestrate` model and effort are described correctly: the frontmatter `model` applies only to the typed command (invoked by `execute-plan`, it plans and verifies on the session's model), and its `effort` may still override the session's effort for the rest of the turn. This corrects the 1.1.0 entry, which said it keeps its own frontmatter model for planning and verifying.
+- Third-person descriptions for `execute-plan` and `orchestrate` (no effort levels); `orchestrate` briefs gain a Boundaries item; on a plan step `orchestrate` reports a blocker or open choice to its caller.
+
+Issue #17.
+
+- **Behavior change:** a group of agents launched together has at most 5 agents (`references/parallel-review.md`, Common rules). With more items (areas, subtasks, files) they are grouped into at most 5 blocks, one agent per block; subtasks that can't be grouped start at most 5 at a time and the rest as earlier ones report back. This replaces "at most 8 agents per message". It applies to Use A, B and C and to the independent subtasks of `orchestrate`.
+- **Behavior change:** a Parallel group has 2 to 4 steps. `blueprint` (`references/parallel-steps.md`, Phase 6 self review) checks it; `execute-plan` splits groups of more than 4 steps in plans already written into consecutive parts of 4, tells the user and writes a Log line, runs single-step parts sequentially, as well as groups declared with one step (1.3.0 ran them in a worktree), and resumes runs started with 1.3.0 whole.
+- Adversarial verification uses 2 read-only explorers by default (edge cases, regressions); a third (correctness) only for an irreversible result or when the user asks. It still adds to the main session's verification, never replaces it.
+- One source for parallel Workers: Use C of `references/parallel-review.md` holds the threshold, the conditions for any Worker launched in parallel (homogeneous or not), the full suite and build run once after them, and the pointer to the test-first exception. `orchestrate` and `references/test-first.md` only point there.
+
+Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%):
+
+| Component or file | 1.3.0 | 1.4.0 |
+| --- | --- | --- |
+| always-on | 459 | 416 |
+| `blueprint` | 3.5k | 3.7k |
+| `execute-plan` | 2.1k | 2.9k |
+| `orchestrate` | 1.1k | 1.5k |
+| `agentic-workflow:worker` | 570 | 590 |
+| `blueprint/references/execution-rules.md` | 2.6k | 2.7k |
+| `blueprint/references/small-tasks.md` | 1.1k | 1.1k |
+| `blueprint/references/parallel-steps.md` | 700 | 770 |
+| `references/parallel-review.md` | 1.6k | 2.1k |
+| `references/test-first.md` | 580 | 590 |
+| `execute-plan/references/parallel-groups.md` | 1.3k | 2.2k |
+| `blueprint/templates/plan-template.md` | 1.0k | 1.1k |
+| `blueprint/templates/plan-template-small.md` | 850 | 870 |
+| `execute-plan/references/orchestrate-steps.md` | 200 | 360 |
+| `orchestrate/references/plan-step.md` | 470 | 670 |
+| New: `blueprint/references/three-round-stop.md` | - | 410 |
+
+Always-on drops because `execute-plan` is no longer listed for model invocation.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

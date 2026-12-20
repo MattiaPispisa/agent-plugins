@@ -78,6 +78,6 @@ intentional and worth reporting only if they would change the steps. Treat its r
 Run the self review and the fresh review once. Fix in the plan what needs no new
 information and don't review again for those fixes. Run this phase again
 only if a finding needed the user's input (back to `SKILL.md` Phase 3 or 4),
-since the answer may have changed the steps; the three-round limit of
+since the answer may have changed the steps; the three-round stop of
 `SKILL.md` Phase 6 applies. Then set the status to `ready` and go on with
 *Save the project defaults* in `SKILL.md`, before Phase 7.

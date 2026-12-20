@@ -174,9 +174,10 @@ How to apply:
   `haiku`, `sonnet`, `opus`), never versioned IDs. Adapt the mapping to the
   models the user has and any budget they stated.
 - The tier applies to subagents only. A step the main session does itself
-  (Rule 1) runs on the session's model; `/agentic-workflow:orchestrate`
-  still plans and verifies on its own model and effort, and only its
-  delegated subagents follow the step's tier.
+  (Rule 1) runs on the session's model. When `execute-plan` invokes
+  `/agentic-workflow:orchestrate`, it plans and verifies on the session's
+  model and effort (a skill's frontmatter `model`/`effort` apply only when
+  the user types its command); only its subagents follow the step's tier.
 
 Alternatives to offer when they fit: `light` on `haiku` for very mechanical
 work; everything on `balanced`; `strong` as the default for a codebase that

@@ -34,9 +34,10 @@ Rules:
   (with the failure reason) and then the green one. If you can't get a meaningful failure before the
   change, or the brief also forbids running tests, stop and report it
   instead of choosing.
-- If you hit a decision the brief didn't cover and it's reversible, make
-  the reasonable call and note it. If it's not reversible or changes scope,
-  stop and report the fork instead of guessing.
+- If you hit a decision the brief didn't cover, stop and report the fork
+  instead of guessing. Choosing how to implement within the brief is not
+  such a decision; stop only for a choice that changes the goal, the scope
+  or a decision in the brief, or is hard to undo.
 - If the same error occurs twice after you've tried to fix it, stop and
   report the repeating error instead of trying a third variant — the
   calling session should rethink the approach before you continue.
@@ -44,5 +45,5 @@ Rules:
 Report format (always):
 1. **What changed** — files touched, one line each.
 2. **Verification** — exact commands run and their result (pass/fail/output).
-3. **Open issues** — anything not fully resolved, or decisions you made
-   that the caller should double check.
+3. **Open issues** — anything not fully resolved, or that the caller should
+   double check.

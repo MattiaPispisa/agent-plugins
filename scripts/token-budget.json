@@ -6,7 +6,7 @@
       "on_invoke": {
         "blueprint": 3850,
         "execute-plan": 2640,
-        "orchestrate": 1210,
+        "orchestrate": 1540,
         "explorer": 410,
         "researcher": 290,
         "worker": 630
@@ -24,7 +24,7 @@
         "skills/blueprint/templates/project-defaults-template.md": 500,
         "skills/execute-plan/references/orchestrate-steps.md": 400,
         "skills/execute-plan/references/parallel-groups.md": 1430,
-        "skills/orchestrate/references/plan-step.md": 520
+        "skills/orchestrate/references/plan-step.md": 680
       }
     }
   }

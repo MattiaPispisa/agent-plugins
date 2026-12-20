@@ -18,7 +18,8 @@ part containing the next step.
 - (a) A part of a single step, once the Log has the split line, doesn't
   use this file: it runs, and resumes if left `in progress` or `blocked`,
   as a normal sequential step (`SKILL.md` § 3 points 1–4), without
-  `isolation`. With no split line in the Log, rule (c) applies.
+  `isolation`. With no split line but a base line for the whole group in
+  the Log, rule (c) applies.
 - (b) Each part has its own base: the Log line of point 1 names the part,
   and point 5 uses the base line of the part it resumes.
 - (c) A run started before the split — more than 4 of the group's steps
@@ -32,8 +33,8 @@ part containing the next step.
 
 1. **Start.**
    - Check `git version` is 2.38 or later (`git merge-tree --write-tree`
-     needs it). If not, say so and run the group's steps sequentially,
-     also on resume (the group has no base line: never point 5).
+     needs it). If not, say so and run the group's steps sequentially
+     (point 5 resumes them the same way).
    - Note your own checkout, `git rev-parse --show-toplevel` (`<main>`).
    - If `git check-ignore -q .claude/worktrees/` fails, add
      `.claude/worktrees/` to the file `git rev-parse --git-path
@@ -109,6 +110,10 @@ part containing the next step.
    no longer a worktree (`git worktree list`). Then replace the worktree
    details in the step's Notes with `worktree removed`.
 5. **Resume after an interruption.**
+   - If the Log has no base line for this group (it ran sequentially: git
+     older than 2.38, or it was never launched in worktrees), resume its
+     steps as sequential steps (`SKILL.md` § 3 points 1–4) and skip the
+     rest of this point.
    - Changes left by an interrupted integration (a squash not yet
      committed) show up in the orient check (`SKILL.md` § 2 point 4): stop and
      ask, as it says.

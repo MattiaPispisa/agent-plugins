@@ -106,8 +106,9 @@ goes to § 3. A fix brief does not ask again for red evidence: missing red
 evidence is a stop, not a fix.
 
 For delicate results (irreversible or risky) or when the task asks for it,
-also run the adversarial verification (Use C of `parallel-review.md`, read
-it now if you haven't); you personally check every finding.
+also run the adversarial verification (Use C of
+`PLUGIN_ROOT/references/parallel-review.md`, read it now if you haven't);
+you personally check every finding.
 
 ## 5. Done check
 Before telling the user it's finished, re-read the original ask and check

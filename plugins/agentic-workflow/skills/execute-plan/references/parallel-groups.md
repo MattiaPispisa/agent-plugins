@@ -50,7 +50,10 @@ group, or a group is `in progress` or `blocked`; followed instead of
       brought back. A stop after the same error twice: `SKILL.md` § 3
       point 3. If the answer affects other steps of the group that already
       ran in their worktrees without it, run those again as in point 3.4
-      instead of integrating them.
+      instead of integrating them. If it affects steps of the group
+      already integrated, treat it as a plan that turned out wrong
+      (`SKILL.md` § 3, paragraph after point 4): explain and propose the
+      amendment.
       **No work to bring back** — the worker reported it wasn't in its own
       worktree, `<ref>` doesn't exist, or `git rev-parse <ref>~1` is not
       `<base>` (no commit, more than one, or not started from the base —

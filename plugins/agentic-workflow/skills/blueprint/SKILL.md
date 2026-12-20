@@ -254,28 +254,10 @@ the fresh review is clean, or closed by wording-only fixes, as Use A
 defines); then set the status to `ready`.
 
 **The three-round stop.** If the loop hasn't closed after round 3 (a round
-is one pass of this phase; a round 3 whose fixes are all wording-only does
-not stop: the self review checks them and the loop closes, as Use A
-defines), stop and ask ONE question (AskUserQuestion) that
-lists the doubts still open, with these options:
-- **split the goal (Recommended)**: the plan stays `draft`; propose the
-  split into parts, one line each; the user picks the part this plan keeps;
-  the rest goes to Out of scope, to plan with a new blueprint; remove the
-  Steps, Decisions and Key facts only the dropped parts need, and the Refs
-  citing them; narrow the Goal and the Scope (In scope) to the part kept;
-  the round count restarts;
-- **keep refining**: the loop goes on and the question comes back after 3
-  more rounds (at round 6, 9, ...);
-- **accept**: every open doubt goes into Decisions as an explicit entry
-  (open doubt, accepted at round N) with an ID like the other Decisions,
-  saying what the executor should do about it (e.g. the assumption
-  taken); its ID goes into the Refs of every step it affects; the self
-  review checks those entries and Refs first (no new fresh review), then
-  the status becomes `ready`;
-- plus the "discuss" option, like every Phase 3 question.
-
-Every pass of this phase counts as a round, including one run again after
-a Phase 3 (or 4) question; the user questions themselves are not capped.
+3 whose fixes are all wording-only closes the loop, as Use A defines), read
+`BLUEPRINT_DIR/references/three-round-stop.md` now and follow it. Every
+pass of this phase counts as a round, including one run again after a
+Phase 3 (or 4) question; the user questions themselves are not capped.
 
 **Small:** see `BLUEPRINT_DIR/references/small-tasks.md` § 5.
 

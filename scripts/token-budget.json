@@ -4,9 +4,9 @@
     "agentic-workflow": {
       "always_on": 450,
       "on_invoke": {
-        "blueprint": 4290,
-        "execute-plan": 2750,
-        "orchestrate": 1540,
+        "blueprint": 3960,
+        "execute-plan": 2860,
+        "orchestrate": 1650,
         "explorer": 410,
         "researcher": 290,
         "worker": 650
@@ -19,12 +19,13 @@
         "skills/blueprint/references/parallel-steps.md": 770,
         "skills/blueprint/references/project-defaults.md": 1210,
         "skills/blueprint/references/small-tasks.md": 1210,
+        "skills/blueprint/references/three-round-stop.md": 380,
         "skills/blueprint/templates/plan-template-small.md": 960,
         "skills/blueprint/templates/plan-template.md": 1100,
         "skills/blueprint/templates/project-defaults-template.md": 500,
         "skills/execute-plan/references/orchestrate-steps.md": 400,
-        "skills/execute-plan/references/parallel-groups.md": 1540,
-        "skills/orchestrate/references/plan-step.md": 680
+        "skills/execute-plan/references/parallel-groups.md": 1650,
+        "skills/orchestrate/references/plan-step.md": 710
       }
     }
   }

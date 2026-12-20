@@ -21,8 +21,12 @@ user — knows exactly which step is done and which comes next.
 
 Two rules hold for the whole run:
 - **A decision the plan doesn't cover** — one you meet, or one a worker or
-  orchestrate stopped on and reported — falls under the plan's rule 6
-  (failure handling): stop and ask the user. Record the answer in
+  orchestrate stopped on and reported. First check whether the plan already
+  settles it: if a Decision or Key fact does (e.g. missing from the step's
+  Refs), add its ID to the Refs and delegate again without asking; if it is
+  an implementation choice within the brief, delegate again telling the
+  subagent to make it. Only otherwise the plan's rule 6 (failure handling)
+  applies: stop and ask the user. Record the answer in
   **Decisions** and add its ID to the **Refs** of every remaining step it
   affects, so their briefs carry it. Then run the step again as rule 1 says,
   with the updated brief: a new subagent, a new orchestrate invocation for a
@@ -136,6 +140,8 @@ For each step, from the next one onwards:
    fix the main session makes when rule 1 has it do the work. That is the
    default: if the plan's rule 6 (failure handling) sets another limit, use
    that one (plans written before 1.4.0 set none, so the default applies).
+   Record each fix attempt spent in the step's **Notes** of the progress log
+   as it happens, so the count survives a stop or a new session.
    Apply rule 6 (failure handling) as soon as the same failure happens twice
    (including when `worker` stopped after hitting the same error twice
    internally), or validation still fails after the last allowed fix, or

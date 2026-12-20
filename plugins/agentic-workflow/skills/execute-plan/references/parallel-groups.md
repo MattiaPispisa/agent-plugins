@@ -16,8 +16,9 @@ this group and rule (c) doesn't apply, tell the user and write one, e.g.
 per group)". On resume, split it again the same way. From here on,
 "group" means each part; parts run one after another, in order. Choose
 point 1 or point 5 on the part containing the next step. A base line
-naming no group (`execute-plan` 1.3.0) belongs to the first group marked
-`in progress` after it in the Log.
+naming no group (`execute-plan` 1.3.0) belongs to the whole rule 1
+group, before any split, whose steps are first marked `in progress` after
+it in the Log: rule (c) applies to it.
 - (a) A part of a single step doesn't use this file: it runs, and resumes
   if left `in progress` or `blocked`, as a normal sequential step
   (`SKILL.md` § 3 points 1–4), without `isolation` — unless rule (c)

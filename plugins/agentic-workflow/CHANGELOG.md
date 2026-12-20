@@ -28,7 +28,7 @@ Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%
 
 | Component or file | 1.3.0 | 1.4.0 |
 | --- | --- | --- |
-| always-on | 459 | 406 |
+| always-on | 459 | 416 |
 | `blueprint` | 3.5k | 3.7k |
 | `execute-plan` | 2.1k | 2.9k |
 | `orchestrate` | 1.1k | 1.5k |
@@ -42,7 +42,7 @@ Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%
 | `blueprint/templates/plan-template.md` | 1.0k | 1.0k |
 | `blueprint/templates/plan-template-small.md` | 850 | 870 |
 | `execute-plan/references/orchestrate-steps.md` | 200 | 360 |
-| `orchestrate/references/plan-step.md` | 470 | 640 |
+| `orchestrate/references/plan-step.md` | 470 | 660 |
 | New: `blueprint/references/three-round-stop.md` | - | 370 |
 
 Always-on drops because `execute-plan` is no longer listed for model invocation.

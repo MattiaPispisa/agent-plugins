@@ -2,7 +2,7 @@
   "claude_version": "2.1.319",
   "plugins": {
     "agentic-workflow": {
-      "always_on": 450,
+      "always_on": 460,
       "on_invoke": {
         "blueprint": 4070,
         "execute-plan": 3190,
@@ -19,13 +19,13 @@
         "skills/blueprint/references/parallel-steps.md": 850,
         "skills/blueprint/references/project-defaults.md": 1210,
         "skills/blueprint/references/small-tasks.md": 1210,
-        "skills/blueprint/references/three-round-stop.md": 380,
+        "skills/blueprint/references/three-round-stop.md": 410,
         "skills/blueprint/templates/plan-template-small.md": 960,
         "skills/blueprint/templates/plan-template.md": 1100,
         "skills/blueprint/templates/project-defaults-template.md": 500,
         "skills/execute-plan/references/orchestrate-steps.md": 400,
         "skills/execute-plan/references/parallel-groups.md": 2310,
-        "skills/orchestrate/references/plan-step.md": 710
+        "skills/orchestrate/references/plan-step.md": 730
       }
     }
   }

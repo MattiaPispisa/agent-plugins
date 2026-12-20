@@ -30,7 +30,7 @@ flowchart TD
 
 Optional, and started only by typing `/agentic-workflow:execute-plan <plan>` (Claude doesn't start it on its own): runs a plan step by step, one subagent per step on the step's model tier, with a self-contained brief (the step plus the Decisions and Key facts it cites), so workers don't read the whole plan, then validates each step itself (test-first, red-green, if the plan asks for it).
 Moves on as the plan says (commit, PR, stop for review) and keeps the progress log, so work can resume at any time.
-A failing step gets at most 2 fixes by default (a plan's rule 6 may set another limit), fewer if the same failure repeats; then the plan's failure handling stops the run and reports.
+A failing step gets at most 2 fixes by default (a plan's rule 6 may set another limit), fewer if the same failure repeats; then the plan's failure handling stops the run and reports. A step run via orchestrate has 2 fixes inside orchestrate, plus 2 from execute-plan for checks orchestrate didn't cover.
 Independent steps (2 to 4 per group) can run in parallel git worktrees; a larger parallel group in an existing plan runs as consecutive groups of up to 4; complex or delicate steps go through `/agentic-workflow:orchestrate`.
 
 ## /agentic-workflow:orchestrate

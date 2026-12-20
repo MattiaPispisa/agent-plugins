@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: "Runs a task through the full agent tree: plans, delegates to explorer/worker/researcher, then reviews and verifies the result. Use when the user runs /agentic-workflow:orchestrate or when executing a plan step marked to run via orchestrate. Reserved for complex or delicate tasks."
+description: "Runs a task through the full agent tree: plans, delegates to explorer/worker/researcher, then reviews and verifies the result. Use only when the user runs /agentic-workflow:orchestrate or when executing a plan step marked to run via orchestrate (complex or delicate steps); ordinary tasks, even large ones, run without it."
 argument-hint: "<task> | <plan-file> step <n>"
 model: opus
 effort: high
@@ -54,10 +54,11 @@ Decisions yourself; only a choice the plan should have recorded (as
 `plan-step.md` defines it) is a stop reported to whoever invoked you (§ 3).
 
 ## 2. Delegate (subagents)
-Dispatch subagent calls. Before any parallel launch, read
-`PLUGIN_ROOT/references/parallel-review.md`: batch independent ones in
-parallel within the cap of its Common rules and, for workers, the
-conditions of its Use C; otherwise run them one after another. Subagents
+Dispatch subagent calls. Batch independent explorers and researchers in
+parallel, at most 5 at once (the cap in the Common rules of
+`PLUGIN_ROOT/references/parallel-review.md`). Before launching workers in
+parallel, read that file and follow the conditions of its Use C; otherwise
+run workers one after another. Subagents
 share no context with you or each other, so every brief must include:
 1. The concrete goal and how you'll know it's done.
 2. Exact file paths / URLs already known — don't make it rediscover them.

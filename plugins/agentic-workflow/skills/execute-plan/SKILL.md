@@ -23,7 +23,8 @@ Two rules hold for the whole run:
 - **A decision the plan doesn't cover** — one you meet, or one a worker or
   orchestrate stopped on and reported. First check whether the plan already
   settles it: if a Decision or Key fact does (e.g. missing from the step's
-  Refs), add its ID to the Refs and delegate again without asking; if it is
+  Refs), add its ID to the Refs, say so in a Log line (bookkeeping, not an
+  amendment) and delegate again without asking; if it is
   an implementation choice within the brief, delegate again telling the
   subagent to make it. Only otherwise the plan's rule 6 (failure handling)
   applies: stop and ask the user. Record the answer in
@@ -58,9 +59,8 @@ Two rules hold for the whole run:
    `skipped`). If a step is `in progress` or `blocked`, find out why from the
    log before going on. If a parallel group is left `in progress` or
    `blocked`, read `EXECUTE_PLAN_DIR/references/parallel-groups.md` now;
-   the group resumes as its point 5 describes. A single step that
-   *Parallel groups* in § 3 runs sequentially is not such a group: it
-   resumes as a sequential step, without that file.
+   the group resumes as its point 5 describes. A single step left by a
+   group resumes as *Parallel groups* in § 3 says.
 4. Check that the repository agrees with the log: the commits or commit
    subjects it records exist (`git log`), and the working tree has no
    unexpected changes (the plan file itself being new or modified is

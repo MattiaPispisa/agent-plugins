@@ -222,8 +222,9 @@ If the user's request already states a rule, record it and don't ask again.
    - coherence: no contradictions between Decisions, Execution rules and
      Steps; dependencies run in a valid order; every parallel group meets
      the conditions in `BLUEPRINT_DIR/references/parallel-steps.md`
-     (consecutive, independent steps; no orchestrate step or human
-     checkpoint; Rule 3 commits after every step; a standard plan);
+     (consecutive, independent steps; 2 to 4 steps; no orchestrate
+     step or human checkpoint; Rule 3 commits after every step; a
+     standard plan);
    - executability: every step has instructions, "done when" and validation
      an agent can act on without this conversation; every cited ID exists and
      each step's Refs cite all the Decisions and Key facts its Instructions

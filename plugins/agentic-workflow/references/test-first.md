@@ -34,9 +34,9 @@ step without red evidence, or redo it test-first).
 **Delegating** (`SKILL.md` § 2). Worker briefs include the test-first request
 and ask for the red output and then the green one. Such workers run tests, so
 delegate them one after another, never as parallel workers (Use C of
-`parallel-review.md`, in this same folder), even with ≥ 5 homogeneous
-subtasks. Edits you make yourself in such a task also go red-green: test
-first, red, then implement.
+`parallel-review.md`, in this same folder), even when Use C's threshold for
+parallel delegation is met. Edits you make yourself in such a task also go
+red-green: test first, red, then implement.
 
 **Checking** (`SKILL.md` § 4). Check that the red output fails for the
 expected reason (see Common), that the test exists and that it now passes. If

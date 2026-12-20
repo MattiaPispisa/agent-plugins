@@ -1,14 +1,23 @@
 # Parallel review and exploration
 
 Read by blueprint (Phase 2 for parallel exploration, Phase 6 for the
-parallel review of standard plans) and by orchestrate (Use C), when they
-say so. Paths in this file are relative to the plugin root (the parent of
-this file's `references/` folder).
+parallel review of standard plans) and by orchestrate (Use C, and the
+Common rules before any parallel launch), when they say so. Paths in this
+file are relative to the plugin root (the parent of this file's
+`references/` folder).
 
 ## Common rules
 
-- Launch all agents of a group in **one message** (several `Agent` calls in
-  parallel). At most 8 agents per message; beyond that, work in batches.
+- A group has **at most 5 agents** in total; launch them in **one
+  message** (several `Agent` calls in parallel). With more items (areas,
+  subtasks, files), group them into at most 5 blocks, one agent per block.
+  Subtasks that can't be grouped (different kinds of work): launch a group
+  of at most 5 in one message, then each of the rest one by one, only as an
+  earlier agent reports back, so that at most 5 run at once.
+- This cap applies to every parallel launch: Uses A, B and C below, and the
+  independent subtasks orchestrate runs in parallel (its § 2). For those
+  orchestrate § 2 launches, of these Common rules only the cap applies;
+  parallel workers still follow the conditions of Use C.
 - Give each agent a self-contained brief: its angle (or area), what to read,
   and the output schema below to use.
 - In blueprint the agents are `agentic-workflow:explorer` (read-only).
@@ -106,32 +115,41 @@ clean exit next to the definition above.
 
 When the area touches several independent modules or folders: one explorer
 per area, each with the same questions and the Exploration schema, then
-merge.
+merge. With more areas than the cap of the Common rules, group neighbouring
+areas into blocks, one explorer per block, with the same questions.
 
 ## Use C — orchestrate
 
 - **Parallel delegation:** when there are **≥ 5 homogeneous subtasks**
-  (same kind of work on different items, e.g. the same check on many
-  files), delegate them in parallel with the same brief template and the
-  same output schema, in batches of at most 8 agents per message.
+  (the same work on different items, e.g. the same check on many files),
+  delegate them in parallel with the same brief template and the same
+  output schema, grouped into blocks within the cap of the Common rules.
   `agentic-workflow:explorer` and `agentic-workflow:researcher` run in
-  parallel without the worker conditions below (the 8-per-message cap
-  still applies). `agentic-workflow:worker` runs in parallel only if their
-  files are disjoint **and** the brief forbids tests, builds and commands
-  that write shared state (only checks limited to their own files, e.g.
-  linting that file) and limits each worker to its listed files (if it
-  needs to change any other file, it stops and reports instead); the main
-  session runs the full suite once in orchestrate § 4. Otherwise delegate
-  workers one after another.
+  parallel without the worker conditions below.
+- **Parallel workers:** these conditions apply to every
+  `agentic-workflow:worker` orchestrate launches in parallel, homogeneous
+  or not. Workers run in parallel only if their files are disjoint **and**
+  the brief forbids tests, builds and commands that write shared state
+  (only checks limited to their own files, e.g. linting that file) **and**
+  limits each worker to its listed files (if it needs to change any other
+  file, it stops and reports instead). Otherwise delegate workers one after
+  another. After parallel workers, the main session must run the full test
+  suite and the build once, in its orchestrate § 4 verification. Workers
+  asked to work test-first never run in parallel: see the orchestrate
+  section of `references/test-first.md`.
 - **Adversarial verification:** for delicate results (irreversible or
   risky, as in Rule 6 of `skills/blueprint/references/execution-rules.md`)
-  or when the task asks for it: 2–3 read-only `agentic-workflow:explorer`
-  agents, each with one angle (correctness, edge cases, regressions), try
-  to refute the result and report in the Finding schema; merge per the
-  Merge rules. In orchestrate a finding with `needs user: yes` is not a
-  blueprint question: stop and report the fork to whoever invoked
-  `/agentic-workflow:orchestrate` (the user, or
+  or when the task asks for it: 2 read-only `agentic-workflow:explorer`
+  agents, one per angle (edge cases, regressions), try to refute the result
+  and report in the Finding schema. Add a third, angle correctness, only
+  for an irreversible result or when the user asks for it (in the task
+  given to orchestrate, or in the plan's Decisions or step instructions).
+  Merge per the Merge rules. In orchestrate a finding with `needs user:
+  yes` is not a blueprint question: stop and report the fork to whoever
+  invoked `/agentic-workflow:orchestrate` (the user, or
   `/agentic-workflow:execute-plan` for a plan step). It adds to the main
-  session's own verification in orchestrate § 4, never replaces it.
+  session's own verification in orchestrate § 4, never replaces it: the
+  main session still checks every finding and re-runs tests and build
+  itself.
 - On a plan step whose plan has a model-tiers rule, all these agents get
   the `model` and `effort` of the step's tier; otherwise pass neither.

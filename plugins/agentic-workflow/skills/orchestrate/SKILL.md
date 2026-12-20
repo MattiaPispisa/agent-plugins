@@ -40,10 +40,10 @@ Decompose the task into subtasks and classify each one:
   session must not edit, in which case delegate it to
   `agentic-workflow:worker` too
 
-Then pick the strategy: **≥ 5 homogeneous subtasks** (same work on
+Then pick the strategy: many homogeneous subtasks (the same work on
 different items) → parallel delegation, per Use C of
-`PLUGIN_ROOT/references/parallel-review.md`; otherwise delegate
-as in § 2.
+`PLUGIN_ROOT/references/parallel-review.md` (read it now); otherwise
+delegate as in § 2.
 
 If there is more than one reasonable overall approach, commit to one: say
 which you pick, why, and the concrete failure mode of the one(s) you didn't
@@ -54,10 +54,10 @@ Decisions yourself; only a choice the plan should have recorded (as
 `plan-step.md` defines it) is a stop reported to whoever invoked you (§ 3).
 
 ## 2. Delegate (subagents)
-Dispatch subagent calls. Batch independent ones in parallel; parallel
-workers need disjoint files and a brief that forbids tests, builds and
-shared-state commands (Use C of `parallel-review.md`), otherwise run them
-one after another. For ≥ 5 homogeneous subtasks follow Use C. Subagents
+Dispatch subagent calls. Before any parallel launch, read
+`PLUGIN_ROOT/references/parallel-review.md`: batch independent ones in
+parallel within the cap of its Common rules and, for workers, the
+conditions of its Use C; otherwise run them one after another. Subagents
 share no context with you or each other, so every brief must include:
 1. The concrete goal and how you'll know it's done.
 2. Exact file paths / URLs already known — don't make it rediscover them.
@@ -106,9 +106,9 @@ goes to § 3. A fix brief does not ask again for red evidence: missing red
 evidence is a stop, not a fix.
 
 For delicate results (irreversible or risky) or when the task asks for it,
-also run the adversarial verification (Use C of `parallel-review.md`). It
-adds to this step, never replaces it: you personally check every finding
-and still re-run tests and build yourself.
+also run the adversarial verification (Use C of
+`PLUGIN_ROOT/references/parallel-review.md`, read it now if you haven't);
+you personally check every finding.
 
 ## 5. Done check
 Before telling the user it's finished, re-read the original ask and check

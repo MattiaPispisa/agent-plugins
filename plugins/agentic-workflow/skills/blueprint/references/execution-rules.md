@@ -176,8 +176,10 @@ How to apply:
 - The tier applies to subagents only. A step the main session does itself
   (Rule 1) runs on the session's model. When `execute-plan` invokes
   `/agentic-workflow:orchestrate`, it plans and verifies on the session's
-  model and effort (a skill's frontmatter `model`/`effort` apply only when
-  the user types its command); only its subagents follow the step's tier.
+  model (orchestrate's frontmatter `model` applies only when the user types
+  the command; its frontmatter `effort` may still override the session's
+  effort for the rest of the turn); only its subagents follow the step's
+  tier.
 
 Alternatives to offer when they fit: `light` on `haiku` for very mechanical
 work; everything on `balanced`; `strong` as the default for a codebase that

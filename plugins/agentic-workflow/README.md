@@ -37,7 +37,7 @@ Independent steps can run in parallel git worktrees; complex or delicate steps g
 
 Runs one complex task, with or without a plan: the main session plans, delegates to subagents (in parallel for many homogeneous subtasks), then verifies the result itself.
 For delicate results, read-only explorers also try to refute it; their findings add to the main session's verification, never replace it.
-When `/agentic-workflow:execute-plan` invokes it, it plans and verifies on the session's model and effort.
+When `/agentic-workflow:execute-plan` invokes it, it plans and verifies on the session's model (its frontmatter `effort` may still override the session's effort for the rest of the turn).
 
 ```mermaid
 flowchart LR

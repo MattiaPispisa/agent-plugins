@@ -12,10 +12,11 @@ Paths: `ORCHESTRATE_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
 `${CLAUDE_PLUGIN_ROOT}`. When you pass a path to a subagent or write it in a
 plan, expand the prefix to the absolute path.
 
-The frontmatter `model` and `effort` apply when the user types
-`/agentic-workflow:orchestrate`. When `/agentic-workflow:execute-plan` (or Claude) invokes this
-skill, you plan and verify on the session's model and effort; only your
-subagents follow a plan step's Tier.
+The frontmatter `model` applies only when the user types
+`/agentic-workflow:orchestrate`. When `/agentic-workflow:execute-plan` (or
+Claude) invokes this skill, you plan and verify on the session's model (the
+frontmatter `effort` may still override the session's effort for the rest
+of the turn); only your subagents follow a plan step's Tier.
 
 Go through every section below in order; when one does not apply to this
 task, say so in one line and why.

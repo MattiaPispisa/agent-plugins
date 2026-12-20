@@ -16,9 +16,10 @@ The step is your whole task:
 - If the plan has a model-tiers execution rule, spawn every subagent with
   the `model` and `effort` that rule maps the step's **Tier** to (no Tier:
   `strong`). When `execute-plan` invokes you, you plan and verify on the
-  session's model and effort (see `SKILL.md`). A plan with no model-tiers
-  rule (or one marked "not used"): pass neither, so the agents' own
-  defaults apply.
+  session's model; the frontmatter `effort` may still override the
+  session's effort for the rest of the turn (see `SKILL.md`). A plan with
+  no model-tiers rule (or one marked "not used"): pass neither, so the
+  agents' own defaults apply.
 - The fix limit (`SKILL.md` § 4) is per step within this invocation: 2 by
   default, or the limit the plan's rule 6 (failure handling) sets. A new
   invocation by `execute-plan` (after an uncovered decision) starts its

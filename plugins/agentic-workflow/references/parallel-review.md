@@ -51,22 +51,42 @@ lines, and list the gaps that remain.
 
 ## Use A — blueprint Phase 6, plan review (standard plans)
 
-The parallel review of a plan: three reviewers, one per angle. Each gets
-the plan path, its angle and the Finding schema (plus the file noted below
+The parallel review of a plan. Round 1: three reviewers, one per angle.
+Each gets the plan path, its angle and the Finding schema (plus the files noted below
 for risks), and reads the plan and the files it cites:
 - **executability**: acting as the future executor, walk the steps in
   order: an agent with no context can execute each one (instructions,
   paths, "done when", validation, tier); paths and cited files exist and
-  match the plan;
+  match the plan; every Decision and Key fact ID cited in a step's Refs
+  exists;
 - **risks**: irreversible actions, missing checkpoints, order and
   dependencies, parallel group conditions, failure handling (the caller
-  passes this reviewer the path of blueprint's
-  `skills/blueprint/references/execution-rules.md` for the parallel group
-  conditions);
+  passes this reviewer the paths of blueprint's
+  `skills/blueprint/references/execution-rules.md` for the rule definitions,
+  plus `skills/blueprint/references/parallel-steps.md` for the parallel group
+  conditions only when the plan's Rule 1 records parallel groups);
 - **coverage**: goal and steps match: the whole scope is covered and nothing
   is out of scope; Decisions are reflected in the steps; no contradictions
-  between Decisions, rules and steps; concrete model names appear only in
-  the tier table.
+  between Decisions, rules and steps; every step's Refs cite all the
+  Decisions and Key facts its Instructions rely on; concrete model names
+  appear only in the tier table.
+
+From round 2 (delta review): one reviewer instead of three. The caller
+passes a single `agentic-workflow:explorer` the plan path, the list of
+sections changed since the last round with the reason for each change (the
+list also includes every section affected by a change elsewhere, even if
+its own text did not change: steps whose Refs cite a changed ID, and steps
+affected by a changed execution rule, e.g. a parallel group added in Rule 1
+or a tier renamed in Rule 7, or by changed dependencies; it also names
+sections or IDs removed since the last round and the steps that relied on
+them), the three angles above, the Finding schema and the risks-angle files
+(`skills/blueprint/references/execution-rules.md`, plus
+`skills/blueprint/references/parallel-steps.md` when the plan's Rule 1
+records parallel groups at this round, even if round 1 had none), all as
+absolute paths. It reviews only the changed
+sections and their consistency with the rest of the plan. It covers all three
+angles and tags each finding with the one angle it belongs to, so the Finding
+schema and the Merge rules apply unchanged.
 
 A round is clean when, after the merge, no finding requires a change.
 

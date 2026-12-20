@@ -20,8 +20,12 @@
 
 ### Key facts
 
-<!-- What the executor must know that isn't obvious from the code: constraints,
-     current behaviour, relevant files, glossary terms. -->
+<!-- Numbered list K1, K2, ... Only what can't be derived quickly from the
+     code or the cited files: constraints, current behaviour, glossary terms.
+     Cite repo documents by path and section instead of copying them.
+     Steps cite these IDs in Refs; never copy their text into a step. -->
+
+- **K1.** <fact>
 
 ## 3. Scope
 
@@ -30,7 +34,8 @@
 
 ## 4. Decisions
 
-<!-- Every doubt resolved with the user, so nobody reopens it. -->
+<!-- Every doubt resolved with the user, so nobody reopens it. Steps cite
+     these IDs in Refs; never copy their text into a step. -->
 
 | # | Question | Decision | Why |
 | --- | --- | --- | --- |
@@ -69,7 +74,8 @@
 - **Tier:** balanced <!-- light | balanced | strong (strong for orchestrate steps) — see execution rule 7; omit if rule 1 keeps all work in the main session -->
 - **Depends on:** — <!-- step numbers -->
 - **Files / areas:**
-- **Instructions:** <!-- self-contained brief for an agent with no context -->
+- **Refs:** <!-- IDs of the Decisions and Key facts this step relies on, e.g. D2, K1; — if none. The executor copies the cited texts in full into the brief, so don't repeat them in Instructions -->
+- **Instructions:** <!-- what to do, with exact paths; together with the Refs texts it is a self-contained brief for an agent with no context. Don't copy Decision or Key fact text -->
 - **Done when:**
 - **Validation:** <!-- rule 2 + anything specific to this step -->
 - **Human checkpoint:** no <!-- yes: before | after, and why -->

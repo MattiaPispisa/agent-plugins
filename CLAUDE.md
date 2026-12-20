@@ -17,21 +17,26 @@ Everything (skills, READMEs, CHANGELOG, scripts, commits) is written in English.
 - The plugin description is identical in `plugin.json` and `.claude-plugin/marketplace.json`. The root `README.md` carries the same content (Markdown formatting, plus the pointer to the plugin README). Change all three together.
 
 ## Local checks
-Run `scripts/check-all.sh` before pushing. It runs every check even if one fails, then prints a summary:
+Scripts are TypeScript run natively by Node (>=24, no build). Run `npm ci` once, then `npm run check` before pushing. It runs every check even if one fails, then prints a summary:
 - `claude plugin validate --strict` on the marketplace and on each plugin;
-- `scripts/check_frontmatter.py` (strict frontmatter); it uses system `pyyaml` or creates `.venv-checks/` with it;
-- `scripts/check_token_budget.py` (token budget);
-- `lychee --offline` link check on `*.md`. `lychee` is optional locally (reported as SKIP); CI always runs it.
+- `npm run typecheck` (`tsc --noEmit`) and `npm test` (`node:test` unit tests in `scripts/lib/*.test.ts`);
+- `scripts/check-frontmatter.ts` (strict frontmatter, parsed with `yaml`);
+- `scripts/check-token-budget.ts` (token budget);
+- `lychee --offline` link check on the Markdown files (an explicit file list, so `node_modules/` is never scanned). `lychee` is optional locally (reported as SKIP); CI always runs it.
+
+Pure logic lives in `scripts/lib/` (`frontmatter.ts`, `plugin-details.ts`, `ref-files.ts`, `budget.ts`); the entrypoints only do I/O.
 
 ## Token budget
-- Budgets live in `scripts/token-budget.json`. `scripts/check_token_budget.py` measures via `claude plugin details` with a clean temporary `CLAUDE_CONFIG_DIR`.
+- Budgets live in `scripts/token-budget.json`. `scripts/check-token-budget.ts` measures via `claude plugin details` with a clean temporary `CLAUDE_CONFIG_DIR`.
 - The file records the CLI version. CI installs that exact version; a local mismatch prints a WARNING.
 - Budget = measurement + 10%, rounded up to the next ten. Every component must have a budget.
+- Files in `references/` and `templates/` (`references/*.md`, `skills/*/references/*.md`, `skills/*/templates/*.md`) are measured too: each is copied as the body of a skill in a temporary plugin and measured with one `plugin details` call. Their budgets live under `files` (path relative to the plugin folder) in `token-budget.json`.
+- Every measured file has a budget; a file without a budget, a budget for a missing file, or a `.md` file in a `references/` or `templates/` folder outside those patterns fails the check.
 - Update it deliberately and say so in the commit. Never raise it just to make CI green.
 
 ## Skill conventions
-- Files inside a skill: `${CLAUDE_SKILL_DIR}/...`.
-- Files shared between skills live in `plugins/<name>/references/` and are referenced as `${CLAUDE_PLUGIN_ROOT}/references/...`.
+- Files inside a skill: in a SKILL.md citing several internal files, `${CLAUDE_SKILL_DIR}` appears only once, in a line defining a prefix named per skill (`<SKILL>_DIR` = `${CLAUDE_SKILL_DIR}`, e.g. `BLUEPRINT_DIR`; unique across the plugin's skills, because skills can run in the same session and one skill's prefix would shadow another's); paths are then written `<SKILL>_DIR/...`. The same line says to expand the prefix to the absolute path when passing a path to a subagent or writing it in a plan. `$ARGUMENTS` appears only once; the rest of the text says "the request above".
+- Files shared between skills live in `plugins/<name>/references/`. In a SKILL.md citing several internal files (skill or shared), `PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` is defined once on the same prefix line and paths are written `PLUGIN_ROOT/references/...`; otherwise `${CLAUDE_PLUGIN_ROOT}/references/...` inline is fine.
 - Always namespace commands and agents: `/agentic-workflow:blueprint`, `agentic-workflow:explorer`.
 - Concrete model names appear only in the tier mapping tables.
 - Rarely used parts go in `references/`, loaded only when needed.

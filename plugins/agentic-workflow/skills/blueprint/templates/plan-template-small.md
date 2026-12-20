@@ -15,8 +15,15 @@
 
 ## 2. Context
 
-<!-- Sources (all verified readable), one line each, then the facts the
-     executor must know that aren't obvious from the code. -->
+<!-- Sources (all verified readable), one line each. -->
+
+### Key facts
+
+<!-- Numbered list K1, K2, ... Only what can't be derived quickly from the
+     code or the cited files; cite repo documents by path and section.
+     Steps cite these IDs in Refs; never copy their text into a step. -->
+
+- **K1.** <fact>
 
 ## 3. Scope
 
@@ -26,7 +33,8 @@
 ## 4. Decisions
 
 <!-- Doubts resolved with the user, and details settled by default
-     ("default" in the Why column). -->
+     ("default" in the Why column). Steps cite these IDs in Refs; never copy
+     their text into a step. -->
 
 | # | Question | Decision | Why |
 | --- | --- | --- | --- |
@@ -69,7 +77,8 @@ Steps run in order, one at a time.
 - **Goal:**
 - **Tier:** balanced <!-- light | balanced | strong (strong for orchestrate steps) — see execution rule 7; omit if rule 1 keeps all work in the main session -->
 - **Files / areas:**
-- **Instructions:** <!-- self-contained brief for an agent with no context -->
+- **Refs:** <!-- IDs of the Decisions and Key facts this step relies on, e.g. D2, K1; — if none. The executor copies the cited texts in full into the brief, so don't repeat them in Instructions -->
+- **Instructions:** <!-- what to do, with exact paths; together with the Refs texts it is a self-contained brief for an agent with no context. Don't copy Decision or Key fact text -->
 - **Done when:**
 - **Validation:** <!-- rule 2 + anything specific to this step -->
 

@@ -101,7 +101,9 @@ rule, parallel group or dependency says anything different; anything else
 is structural.
 Wording-only fixes are checked by the self review, with no delta review. A
 round whose fixes are all wording-only closes the loop, once the self
-review has checked them: a second clean exit next to the definition above.
+review has checked them and if no finding still needs the user's input
+(those go back to Phase 3, as blueprint Phase 6 point 3 says): a second
+clean exit next to the definition above.
 
 ## Use B — blueprint Phase 2, parallel exploration
 

@@ -31,7 +31,9 @@ Two rules hold for the whole run:
   which of the step's partial changes are in the working tree and whether
   to keep or undo them, as the answer implies. This re-run is not a fix
   attempt (§ 3 point 3), nor is a fix subagent that stopped on such a
-  decision; fixes already spent on the step still count.
+  decision; fixes already spent on the step still count. For a step whose
+  rule 2 asks for test-first (red-green), undo the partial changes so the
+  red evidence stays meaningful.
 - **Before any stop** (blocker, checkpoint, question), the progress log
   already says where things stand.
 

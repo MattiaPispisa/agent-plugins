@@ -19,8 +19,10 @@ The step is your whole task:
   session's model and effort (see `SKILL.md`). A plan with no model-tiers
   rule (or one marked "not used"): pass neither, so the agents' own
   defaults apply.
-- The fix limit (`SKILL.md` § 4) is per step: 2 by default, or the limit
-  the plan's rule 6 (failure handling) sets.
+- The fix limit (`SKILL.md` § 4) is per step within this invocation: 2 by
+  default, or the limit the plan's rule 6 (failure handling) sets. A new
+  invocation by `execute-plan` (after an uncovered decision) starts its
+  own count.
 - A decision the plan doesn't cover, also when a worker reports it: stop as
   the plan's rule 6 (failure handling) says and report it to whoever invoked
   you, without asking the user and without recording anything (`SKILL.md`

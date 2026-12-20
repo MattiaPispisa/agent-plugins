@@ -13,7 +13,7 @@ Paths: `ORCHESTRATE_DIR` = `${CLAUDE_SKILL_DIR}`, `PLUGIN_ROOT` =
 plan, expand the prefix to the absolute path.
 
 The frontmatter `model` and `effort` apply when the user types
-`/agentic-workflow:orchestrate`. When `execute-plan` (or Claude) invokes this
+`/agentic-workflow:orchestrate`. When `/agentic-workflow:execute-plan` (or Claude) invokes this
 skill, you plan and verify on the session's model and effort; only your
 subagents follow a plan step's Tier.
 
@@ -94,8 +94,10 @@ success incorrectly. If test-first (red-green) was asked, check the evidence as 
 orchestrate section of `PLUGIN_ROOT/references/test-first.md` says (read it
 now if you haven't), including what to do when red evidence is missing.
 
-If a check fails, send the failure details to `agentic-workflow:worker` with
-the original brief (or fix it yourself where § 1 allows), then re-run the
+If a check fails, send the failure details to the agent type that produced the result
+(`agentic-workflow:worker` for code, `agentic-workflow:researcher` for a
+research claim, `agentic-workflow:explorer` for an exploration result) with
+its original brief (or fix it yourself where § 1 allows), then re-run the
 same check. At most 2 fixes per subtask, whatever fails; on a plan step the
 limit is per step, unless the plan's rule 6 (failure handling) sets another.
 The same failure twice, or a check still failing after the last allowed fix,

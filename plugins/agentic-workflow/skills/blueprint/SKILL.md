@@ -253,9 +253,10 @@ Leave the loop only when both reviews come back clean (for a standard plan,
 the fresh review is clean, or closed by wording-only fixes, as Use A
 defines); then set the status to `ready`.
 
-**The three-round stop.** If the loop hasn't closed after round 3 (clean,
-or closed by wording-only fixes, as Use A defines; a round is one pass of
-this phase), stop and ask ONE question (AskUserQuestion) that
+**The three-round stop.** If the loop hasn't closed after round 3 (a round
+is one pass of this phase; a round 3 whose fixes are all wording-only does
+not stop: the self review checks them and the loop closes, as Use A
+defines), stop and ask ONE question (AskUserQuestion) that
 lists the doubts still open, with these options:
 - **split the goal (Recommended)**: the plan stays `draft`; propose the
   split into parts, one line each; the user picks the part this plan keeps;
@@ -268,9 +269,9 @@ lists the doubts still open, with these options:
 - **accept**: every open doubt goes into Decisions as an explicit entry
   (open doubt, accepted at round N) with an ID like the other Decisions,
   saying what the executor should do about it (e.g. the assumption
-  taken); its ID goes into the Refs of every step it affects; the status
-  becomes `ready`; the self review checks those entries and Refs first
-  (no new fresh review);
+  taken); its ID goes into the Refs of every step it affects; the self
+  review checks those entries and Refs first (no new fresh review), then
+  the status becomes `ready`;
 - plus the "discuss" option, like every Phase 3 question.
 
 Every pass of this phase counts as a round, including one run again after
@@ -303,7 +304,7 @@ start:
 ```
 
 If the plan has steps run via `/agentic-workflow:orchestrate`, suggest
-starting `execute-plan` in a session whose model and effort suit planning
+starting `/agentic-workflow:execute-plan` in a session whose model and effort suit planning
 and verifying them: orchestrate runs on the session's model when
 `execute-plan` invokes it.
 

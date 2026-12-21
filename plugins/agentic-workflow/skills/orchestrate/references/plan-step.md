@@ -31,5 +31,4 @@ The step is your whole task:
 
 You read the plan, but the subagents don't need to. Each subtask brief
 (`SKILL.md` § 2 points 1–4) adds the common part of
-`PLUGIN_ROOT/references/step-brief.md`, not the whole step's goal,
-instructions and done-when.
+`PLUGIN_ROOT/references/step-brief.md`.

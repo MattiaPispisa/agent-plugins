@@ -18,10 +18,10 @@ did not cover.
 **Stops and failures** (point 3): each level has its own fix limit, never a
 shared count.
 - Orchestrate stopped at its own fix limit, or on the same failure twice:
-  apply rule 6 (failure handling) at once, as `SKILL.md` § 3 point 3 says;
+  apply rule 6 (failure handling) at once, as `SKILL.md` § 3 point 3c says;
   send no fix of your own.
 - Orchestrate reported success, but a rule 2 check it did not cover fails:
-  an ordinary point 3 failure, with point 3's fix limit.
+  an ordinary point 3 failure, with point 3b's fix limit.
 - Orchestrate reports a choice the plan doesn't cover: follow the
   uncovered-decision rule at the top of `SKILL.md` (ask, record, invoke
   orchestrate again for the step). That invocation is not a fix attempt and

@@ -13,7 +13,7 @@
       },
       "files": {
         "references/parallel-review.md": 2200,
-        "references/step-brief.md": 540,
+        "references/step-brief.md": 530,
         "references/test-first.md": 650,
         "skills/blueprint/references/discussion.md": 310,
         "skills/blueprint/references/execution-rules.md": 2970,
@@ -26,7 +26,7 @@
         "skills/blueprint/templates/project-defaults-template.md": 500,
         "skills/execute-plan/references/orchestrate-steps.md": 400,
         "skills/execute-plan/references/parallel-groups.md": 2310,
-        "skills/orchestrate/references/plan-step.md": 510
+        "skills/orchestrate/references/plan-step.md": 490
       }
     }
   }

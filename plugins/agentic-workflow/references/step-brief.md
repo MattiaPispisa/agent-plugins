@@ -23,8 +23,7 @@ step: goal, files, instructions, done-when, validation, plus the common
 part. Ask for a short report back: what changed, what was run, open issues.
 
 Orchestrate's subagents get instead the subtask briefs of `orchestrate`
-`SKILL.md` § 2 points 1–4 plus the common part only, not the whole step's
-goal, instructions and done-when.
+`SKILL.md` § 2 points 1–4 plus the common part.
 
 ## Tier
 

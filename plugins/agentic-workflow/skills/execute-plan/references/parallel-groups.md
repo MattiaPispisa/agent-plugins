@@ -82,7 +82,7 @@ it is an earlier group's base, and the open group has no base line.
       asking: Decision missing from Refs, or implementation choice) run
       the step again as in point 3.4, without `isolation` — its worktree work is not
       brought back. A stop after the same error twice: `SKILL.md` § 3
-      point 3. If the answer affects other steps of the group that already
+      point 3c. If the answer affects other steps of the group that already
       ran in their worktrees without it, run those again as in point 3.4
       instead of integrating them. If it affects steps already integrated,
       in this group or an earlier part of the same split group, treat it

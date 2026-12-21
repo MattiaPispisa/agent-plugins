@@ -13,7 +13,7 @@ Everything (skills, READMEs, CHANGELOG, scripts, commits) is written in English.
 - Commits: English, `<area>: <summary>` plus a short body.
 
 ## Versioning
-- `version` in `plugin.json` equals the top entry of the plugin's `CHANGELOG.md` (Keep a Changelog + SemVer).
+- `version` in `plugin.json` equals the top entry of the plugin's `CHANGELOG.md` (SemVer). Each version has only `### Major changes`, `### Minor changes`, `### Patch changes` (in this order, each only if non-empty), each a bullet list; an item ends with `thx to @nickname` for an external contributor, then `[#N](issue URL)`, when they apply.
 - The plugin description is identical in `plugin.json` and `.claude-plugin/marketplace.json`. The root `README.md` carries the same content (Markdown formatting, plus the pointer to the plugin README). Change all three together.
 
 ## Local checks

@@ -60,9 +60,8 @@ it is an earlier group's base, and the open group has no base line.
      run nothing else and report it;
    - read every path in the brief as relative to the repository root, and
      work only inside its worktree, never under `<main>`. The one exception:
-     the plan file is at `<main>/<plan path>`: open it only if the
-     brief leaves a doubt, read only the section you need (usually
-     Decisions), never edit it;
+     the plan file, at `<main>/<plan path>` (the worktree may not have
+     it): open it there as the brief says, never edit it;
    - run `git reset --hard <base>` and check that `git rev-parse HEAD`
      prints `<base>` (a new worktree may start from the default branch);
    - run the plan's worktree setup command, if any;

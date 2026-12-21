@@ -73,7 +73,10 @@ Two rules hold for the whole run:
    - if rule 2 asks for test-first (red-green) for any remaining step, read
      `PLUGIN_ROOT/references/test-first.md` now;
    - if any remaining step has Mode `/agentic-workflow:orchestrate`, read
-     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` now.
+     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` now;
+   - unless rule 1 keeps all work in the main session and no remaining step
+     has Mode `/agentic-workflow:orchestrate`, read
+     `PLUGIN_ROOT/references/step-brief.md` now.
 
 ## 3. Run each step
 
@@ -84,43 +87,26 @@ For each step, from the next one onwards:
    starting. Mark the step `in progress` in the progress log before
    delegating. By default the main session does no work itself:
    - Mode `subagent`: spawn the named agent (`agentic-workflow:worker` if
-     available, else a general-purpose one) with the step brief (below).
+     available, else a general-purpose one) with the step brief
+     (`PLUGIN_ROOT/references/step-brief.md`).
    - Mode `/agentic-workflow:orchestrate`: follow
      `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (invoke, what its
      verification covers, and its stops and failures for point 3; read it
      now if you haven't).
    - No **Mode** field (small plans): run the step as rule 1 says; any
-     subagent it spawns gets the step brief (below). A missing **Human
+     subagent it spawns gets the step brief
+     (`PLUGIN_ROOT/references/step-brief.md`). A missing **Human
      checkpoint** field means no checkpoint.
    - Steps in a parallel group (rule 1): run the group as *Parallel groups*
      below and `EXECUTE_PLAN_DIR/references/parallel-groups.md` describe.
      When that file says to run a step sequentially, run it with the bullets
      above, without `isolation`. Never run steps in parallel otherwise.
 
-   **Step brief** (any subagent spawned for a step): self-contained, built
-   from the step: goal, files, instructions, done-when, validation, and the
-   full text of the Decisions and Key facts cited in its **Refs**, including
-   IDs added during execution (a plan without Refs: the decisions and Key
-   facts that apply), and the plan's out-of-scope list (Scope section, one
-   line). If the step's Validation or Instructions cite an
-   execution rule (e.g. "rule 2"), include that rule's text (e.g. the
-   validation commands). Pass the plan path with the rule
-   "open it only if the brief leaves a doubt, and read only the section you
-   need (usually Decisions)". Ask for a short report back: what changed, what
-   was run, open issues. Spawn it on the step's tier (see **Tier** below).
-
+   Brief and Tier of every subagent spawned for a step:
+   `PLUGIN_ROOT/references/step-brief.md` (read it now if you haven't).
    If rule 2 asks for test-first (red-green) for this step, follow the
    execute-plan section of `PLUGIN_ROOT/references/test-first.md` for the
    brief (read it now if you haven't).
-
-   **Tier** (rule 7, model tiers): every subagent you spawn for a step —
-   including one sent to fix a failed validation — gets the `model` and
-   `effort` that the plan's model-tiers rule maps the step's **Tier** to. A
-   step with no Tier uses `balanced`, or `strong` if its Mode is
-   `/agentic-workflow:orchestrate`. A plan with no model-tiers rule (written
-   before it existed, or marked "not used"): pass neither, so the agents'
-   own defaults apply. Work the main session does itself runs on the
-   session's model.
 2. **Validate independently** (rule 2): run the validation commands yourself,
    re-read the changed files, check every "done when" item. A subagent's "all
    tests pass" is a claim to verify, not evidence. If rule 2 asks for
@@ -130,35 +116,36 @@ For each step, from the next one onwards:
    `EXECUTE_PLAN_DIR/references/orchestrate-steps.md` (read it now if you haven't).
    If the step has an `after` **human checkpoint**, stop after validation and
    wait for the user's go-ahead before committing or moving on.
-3. **If validation fails** and rule 1 has the main session do the work, fix
-   the step yourself (that counts as a fix attempt). Otherwise send the
-   failure details back to a subagent to fix, with the same `model` and
-   `effort` as the step's subagent (none if the plan has no model-tiers
-   rule; missing red evidence is handled in point 2, not here) and the same brief as point 1 (cited Refs and rule
-   text in full, plan path with the same rule), stating that any test-first
-   wording in it doesn't apply to this fix: the red evidence was already
-   checked in point 2. For a step that ran via orchestrate, build the brief
-   from the step as for Mode `subagent` (point 1's brief contents). Validate
-   again as in point 2 after each fix.
-
-   A step gets at most 2 fix attempts, whatever fails: a fix subagent, or a
-   fix the main session makes when rule 1 has it do the work. That is the
-   default: if the plan's rule 6 (failure handling) sets another limit, use
-   that one (plans written before 1.4.0 set none, so the default applies).
-   Record each fix attempt spent in the step's **Notes** of the progress log
-   as it happens, so the count survives a stop or a new session. When the
-   user says the blocker of a `blocked` step is resolved (a change or an
-   answer, not just a new run; record it in the Log) and the run resumes,
-   the step's count starts again (an uncovered decision answered mid-step does
-   not reset it, per the intro).
-   Apply rule 6 (failure handling) as soon as the same failure happens twice
-   (including when `agentic-workflow:worker` stopped after hitting the same error twice
-   internally), or validation still fails after the last allowed fix, or
-   orchestrate stopped at its own fix limit or on the same failure twice
-   (then send no fix of your own; for orchestrate steps see
-   `EXECUTE_PLAN_DIR/references/orchestrate-steps.md`). Here that means:
-   mark the step `blocked` in the progress log with what was tried, then
-   report to the user.
+3. **If validation fails:**
+   - **3a, fix.** If rule 1 has the main session do the work, fix the step
+     yourself (that counts as a fix attempt). Otherwise send the failure
+     details back to a subagent with point 1's brief and Tier
+     (`PLUGIN_ROOT/references/step-brief.md`; read it now if you haven't),
+     stating that any test-first wording in it doesn't apply to this fix:
+     the red evidence was already checked in point 2 (missing red evidence
+     is handled there, not here). For a step that ran via orchestrate,
+     build the brief from the step as for Mode `subagent`. Validate again
+     as in point 2 after each fix.
+   - **3b, limit.** A step gets at most 2 fix attempts, whatever fails: a
+     fix subagent, or a fix the main session makes when rule 1 has it do
+     the work. That is the default: if the plan's rule 6 (failure
+     handling) sets another limit, use that one; a rule 6 setting none
+     uses the default.
+     Record each fix attempt spent in the step's **Notes** of the progress
+     log as it happens, so the count survives a stop or a new session. When
+     the user says the blocker of a `blocked` step is resolved (a change or
+     an answer, not just a new run; record it in the Log) and the run
+     resumes, the step's count starts again (an uncovered decision answered
+     mid-step does not reset it, per the intro).
+   - **3c, blocked.** Apply rule 6 (failure handling) as soon as the same
+     failure happens twice (including when `agentic-workflow:worker`
+     stopped after hitting the same error twice internally), or validation
+     still fails after the last allowed fix, or orchestrate stopped at its
+     own fix limit or on the same failure twice (then send no fix of your
+     own; for orchestrate steps see
+     `EXECUTE_PLAN_DIR/references/orchestrate-steps.md`). Here that means:
+     mark the step `blocked` in the progress log with what was tried, then
+     report to the user.
 4. **Update the progress log and move on** (rules 3 and 5): record the step's
    status, `Commit / ref`, notes worth keeping (caveats), the **Next step**
    line, and a dated line in the Log. Order depends on rule 5:

@@ -22,7 +22,8 @@ Go through every section below in order; when one does not apply to this
 task, say so in one line and why.
 
 If the task points at a plan file and a step, read
-`ORCHESTRATE_DIR/references/plan-step.md` first.
+`ORCHESTRATE_DIR/references/plan-step.md` and
+`PLUGIN_ROOT/references/step-brief.md` first.
 
 ## 0. Load shared context
 If `CONTEXT.md` exists at the repo root, read it before planning and reuse

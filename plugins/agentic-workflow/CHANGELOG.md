@@ -5,6 +5,15 @@ The project adheres to [Semantic Versioning](https://semver.org/).
 
 Each version has up to three sections, in this order: Major changes (breaking: a reinstall or a manual step is needed), Minor changes (new or changed behavior, compatible), Patch changes (fixes, wording, internals, repository tooling). A section is present only if it has at least one item. Each item describes one change and ends with the credit to an external contributor (`thx to @nickname`), if any, then the link to its issue, if any.
 
+## [1.4.1] - 2026-12-21
+
+### Patch changes
+
+- The Step brief and the Tier rule are written once in the new `references/step-brief.md`, read by `execute-plan` and `orchestrate` (and cited by `orchestrate/references/plan-step.md` and Use C of `references/parallel-review.md`) instead of being repeated in each. No behavior change: plans already written run as before. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
+- `execute-plan` section 3 reorganized: point 1 points to `step-brief.md` and `test-first.md`; point 3 is split into fix, fix limit and failure handling. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
+- Version parentheses removed from `execute-plan` (outside the parallel-group text) and `orchestrate/references/plan-step.md`; the observable condition stays. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
+- Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%): `execute-plan` 2.9k -> 2.7k, `execute-plan/references/parallel-groups.md` 2.2k -> 2.1k, `orchestrate/references/plan-step.md` 670 -> 440; new `references/step-brief.md` 480. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
+
 ## [1.4.0] - 2026-12-20
 
 ### Minor changes

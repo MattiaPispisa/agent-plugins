@@ -152,4 +152,5 @@ areas into blocks, one explorer per block, with the same questions.
   main session still checks every finding and re-runs tests and build
   itself.
 - On a plan step, all these agents get the step's Tier as
-  `references/step-brief.md` says.
+  `references/step-brief.md` says; on a direct task (no plan), pass
+  neither `model` nor `effort`.

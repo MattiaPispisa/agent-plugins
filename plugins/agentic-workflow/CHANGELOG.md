@@ -12,7 +12,7 @@ Each version has up to three sections, in this order: Major changes (breaking: a
 - The Step brief and the Tier rule are written once in the new `references/step-brief.md`, read by `execute-plan` and `orchestrate` (and cited by `orchestrate/references/plan-step.md` and Use C of `references/parallel-review.md`) instead of being repeated in each. No behavior change: plans already written run as before. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
 - `execute-plan` section 3 reorganized: point 1 points to `step-brief.md` and `test-first.md`; point 3 is split into fix, fix limit and failure handling. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
 - Version parentheses removed from `execute-plan` (outside the parallel-group text) and `orchestrate/references/plan-step.md`; the observable condition stays. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
-- Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%): `execute-plan` 2.9k -> 2.7k, `references/parallel-review.md` 2.1k -> 2.0k, `execute-plan/references/parallel-groups.md` 2.2k -> 2.1k, `orchestrate/references/plan-step.md` 670 -> 440; new `references/step-brief.md` 480. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
+- Token cost (clean config, CLI 2.1.319; budgets recalibrated to measurement + 10%): `execute-plan` 2.9k -> 2.7k, `execute-plan/references/parallel-groups.md` 2.2k -> 2.1k, `orchestrate/references/plan-step.md` 670 -> 440; new `references/step-brief.md` 480. [#20](https://github.com/MattiaPispisa/agent-plugins/issues/20)
 
 ## [1.4.0] - 2026-12-20
 

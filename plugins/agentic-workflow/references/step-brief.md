@@ -8,10 +8,10 @@ Rule numbers are the written plan's (rule 7 = model tiers).
 
 **Common part** (both skills). Every brief for a plan step carries:
 - the full text of the Decisions and Key facts cited in the step's
-  **Refs** (including IDs added during execution), plus any Decision
-  recorded later in the plan that affects the step. A plan whose steps
-  have no **Refs** field: the decisions and Key facts that apply, as the
-  plan's step and rules give them;
+  **Refs** (including IDs added during execution; orchestrate also adds
+  any Decision recorded later in the plan that affects the step). A plan
+  whose steps have no **Refs** field: the decisions and Key facts that
+  apply, as the plan's step and rules give them;
 - the plan's out-of-scope list (Scope section, one line);
 - the text of every execution rule the step's Validation or Instructions
   cite (e.g. "rule 2" → its validation commands);
